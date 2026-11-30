@@ -7,7 +7,11 @@ import {
 import { IDepartmentV2 } from './IDepartmentV2'
 import { IProfessorV2 } from './IProfessorV2'
 
-export type CourseOrderQuery = 'code' | 'popular' | 'studentCount'
+// 과목 목록 정렬: code = 과목 코드 순(기본), highestRated = 평점 높은 순, mostCompetitive = 경쟁률 높은 순
+export const COURSE_ORDERS = ['code', 'highestRated', 'mostCompetitive'] as const
+export type CourseOrderQuery = (typeof COURSE_ORDERS)[number]
+// 강의(시간표) 목록 정렬. 과목 정렬과 별개
+export type LectureOrderQuery = 'code' | 'popular' | 'studentCount'
 export type level = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900
 export type CourseType = 'ALL' | 'BR' | 'BE' | 'MR' | 'ME' | 'MGC' | 'HSE' | 'GR' | 'EG' | 'OE' | 'ETC'
 
@@ -132,7 +136,12 @@ export namespace ICourseV2 {
 
     @IsOptional()
     @IsString()
-    @IsIn(['code', 'popular', 'studentCount'], { message: 'order must be one of \'code\', \'popular\', \'studentCount\'' })
+    @IsIn(COURSE_ORDERS, { message: `order must be one of ${COURSE_ORDERS.map((o) => `'${o}'`).join(', ')}` })
+    @ApiPropertyOptional({
+      enum: COURSE_ORDERS,
+      default: 'code',
+      description: 'code: 과목 코드 순(기본), highestRated: 평점 높은 순, mostCompetitive: 경쟁률 높은 순',
+    })
     order?: CourseOrderQuery
 
     @IsOptional()

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { CourseOrderQuery } from '@otl/server-nest/common/interfaces/v2/ICourseV2'
+import { LectureOrderQuery } from '@otl/server-nest/common/interfaces/v2/ICourseV2'
 import { Prisma } from '@prisma/client'
 
 import { PrismaService } from '@otl/prisma-client/prisma.service'
@@ -27,7 +27,7 @@ export class LectureRepositoryV2 {
     day: number | undefined,
     begin: number | undefined,
     end: number | undefined,
-    order: CourseOrderQuery | undefined,
+    order: LectureOrderQuery | undefined,
     limit: number | undefined,
     offset: number | undefined,
   ): Promise<ELectureV2.Basic[]> {
@@ -78,7 +78,7 @@ export class LectureRepositoryV2 {
     return queryResult
   }
 
-  private lectureOrderBy(order?: CourseOrderQuery): Prisma.subject_lectureOrderByWithRelationInput[] {
+  private lectureOrderBy(order?: LectureOrderQuery): Prisma.subject_lectureOrderByWithRelationInput[] {
     /**
      * [인기순, 수강자 많은 순]
      * 1) review_total_weight 2) (old_code, class_no) 3) id

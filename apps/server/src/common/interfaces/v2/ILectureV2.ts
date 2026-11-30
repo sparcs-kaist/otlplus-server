@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger'
-import { CourseOrderQuery, CourseType, level } from '@otl/server-nest/common/interfaces/v2/ICourseV2'
+import { CourseType, LectureOrderQuery, level } from '@otl/server-nest/common/interfaces/v2/ICourseV2'
 import { Transform } from 'class-transformer'
 import {
   IsArray, IsDefined, IsIn, IsInt, IsNumber, IsOptional, IsString, Max, Min,
@@ -169,7 +169,7 @@ export namespace ILectureV2 {
     @IsOptional()
     @IsString()
     @IsIn(['code', 'popular', 'studentCount'], { message: 'order must be one of \'code\', \'popular\', \'studentCount\'' })
-    order?: CourseOrderQuery
+    order?: LectureOrderQuery
 
     @IsOptional()
     @IsNumber()

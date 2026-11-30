@@ -75,16 +75,20 @@ export class CourseRepositoryV2 {
       levelFilter,
     ].filter((filter): filter is object => filter !== null)
 
-    if (order === 'studentCount') {
-      return this.getCoursesByStudentCount(filterList, offset ?? 0, limit ?? DEFAULT_LIMIT)
+    if (order === 'highestRated') {
+      return this.getCoursesRankedBy(filterList, offset ?? 0, limit ?? DEFAULT_LIMIT, (ids) => this.getRatingById(ids))
+    }
+    if (order === 'mostCompetitive') {
+      return this.getCoursesRankedBy(filterList, offset ?? 0, limit ?? DEFAULT_LIMIT, (ids) => this.getCompetitionRateById(ids))
     }
 
+    // [과목 코드 순] (기본) 1) new_code 2) id
     const queryResult = await this.prisma.subject_course.findMany({
       select: ECourseV2.BasicWithProfessorsArgs.select,
       where: {
         AND: filterList,
       },
-      orderBy: this.courseOrderBy(order),
+      orderBy: this.codeOrderBy(),
       skip: offset ?? 0,
       take: limit ?? DEFAULT_LIMIT,
     })
@@ -99,32 +103,28 @@ export class CourseRepositoryV2 {
   }
 
   /**
-   * [수강자 많은 순]
+   * 계산된 점수가 높은 순으로 정렬. 점수가 없는 과목(후기 없음, 정원 정보 없음 등)은 맨 뒤.
+   * 점수가 같으면 과목 코드 순.
+   * Prisma는 계산식으로 orderBy를 못 하므로 id를 메모리에서 정렬한 뒤 요청한 페이지만 조회한다.
    */
-  // Prisma cannot order by SUM of a relation column, so rank course ids in memory and fetch only the requested page.
-  private async getCoursesByStudentCount(
+  private async getCoursesRankedBy(
     filterList: object[],
     offset: number,
     limit: number,
+    getScoreById: (courseIds: number[]) => Promise<Map<number, number>>,
   ): Promise<{ queryResult: ECourseV2.BasicWithProfessors[], totalCount: number }> {
-    // Already in code order, so the stable sort below keeps it as the tie-breaker.
+    // 이미 과목 코드 순이므로 아래 stable sort에서 동점 처리 기준이 됨
     const courseIds = (
       await this.prisma.subject_course.findMany({
         select: { id: true },
         where: { AND: filterList },
-        orderBy: this.courseOrderBy('code'),
+        orderBy: this.codeOrderBy(),
       })
     ).map((course) => course.id)
 
-    const studentCounts = await this.prisma.subject_lecture.groupBy({
-      by: ['course_id'],
-      where: { course_id: { in: courseIds }, deleted: false },
-      _sum: { num_people: true },
-    })
-    const studentCountById = new Map(studentCounts.map(({ course_id, _sum: sum }) => [course_id, sum.num_people ?? 0]))
-
+    const scoreById = await getScoreById(courseIds)
     const pageIds = [...courseIds]
-      .sort((a, b) => (studentCountById.get(b) ?? 0) - (studentCountById.get(a) ?? 0))
+      .sort((a, b) => (scoreById.get(b) ?? -1) - (scoreById.get(a) ?? -1))
       .slice(offset, offset + limit)
 
     const courses = await this.prisma.subject_course.findMany({
@@ -140,22 +140,58 @@ export class CourseRepositoryV2 {
   }
 
   /**
-   * [인기순]
-   * 1) review_total_weight 2) (new_code) 3) id
-   * 과목 사전은 new_code를, 시간표는 old_code를 기준으로 씀.
-   *
-   * [과목 코드 순]
-   * 1) new_code 2) id
-   * 기존 정렬 순서 유지
+   * [평점 높은 순]
+   * 평점 = 후기의 성적·널널·강의 평균의 평균. 후기가 없는 과목은 점수 없음.
    */
-  private courseOrderBy(order?: CourseOrderQuery): Prisma.subject_courseOrderByWithRelationInput[] {
-    switch (order) {
-      case 'popular':
-        return [{ review_total_weight: 'desc' }, { new_code: 'asc' }, { id: 'asc' }]
-      case 'code':
-      default:
-        return [{ new_code: 'asc' }, { id: 'asc' }]
+  private async getRatingById(courseIds: number[]): Promise<Map<number, number>> {
+    const courses = await this.prisma.subject_course.findMany({
+      select: {
+        id: true,
+        grade_sum: true,
+        load_sum: true,
+        speech_sum: true,
+        review_total_weight: true,
+      },
+      where: { id: { in: courseIds }, review_total_weight: { gt: 0 } },
+    })
+    return new Map(courses.map((c) => [c.id, (c.grade_sum + c.load_sum + c.speech_sum) / (3 * c.review_total_weight)]))
+  }
+
+  /**
+   * [경쟁률 높은 순]
+   * 경쟁률 = 가장 최근 개설 학기의 (전체 분반 수강 인원 합 / 전체 분반 정원 합).
+   * 정원이 0인(제한 없는) 분반은 제외하고, 그런 분반만 있는 과목은 점수 없음.
+   */
+  private async getCompetitionRateById(courseIds: number[]): Promise<Map<number, number>> {
+    const sums = await this.prisma.subject_lecture.groupBy({
+      by: ['course_id', 'year', 'semester'],
+      where: { course_id: { in: courseIds }, deleted: false, limit: { gt: 0 } },
+      _sum: { num_people: true, limit: true },
+    })
+    type SemesterSum = { year: number, semester: number, numPeople: number, limit: number }
+    const latestById = new Map<number, SemesterSum>()
+    for (const {
+      course_id, year, semester, _sum: sum,
+    } of sums) {
+      const prev = latestById.get(course_id)
+      if (!prev || year > prev.year || (year === prev.year && semester > prev.semester)) {
+        latestById.set(course_id, {
+          year,
+          semester,
+          numPeople: sum.num_people ?? 0,
+          limit: sum.limit ?? 0,
+        })
+      }
     }
+    const rateById = new Map<number, number>()
+    for (const [courseId, { numPeople, limit }] of latestById) {
+      if (limit > 0) rateById.set(courseId, numPeople / limit)
+    }
+    return rateById
+  }
+
+  private codeOrderBy(): Prisma.subject_courseOrderByWithRelationInput[] {
+    return [{ new_code: 'asc' }, { id: 'asc' }]
   }
 
   public departmentFilter(department_ids?: number[]): object | null {
