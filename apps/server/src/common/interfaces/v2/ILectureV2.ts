@@ -1,5 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger'
-import { CourseType, LectureOrderQuery, level } from '@otl/server-nest/common/interfaces/v2/ICourseV2'
+import {
+  COURSE_ORDERS, CourseOrderQuery, CourseType, level,
+} from '@otl/server-nest/common/interfaces/v2/ICourseV2'
 import { Transform } from 'class-transformer'
 import {
   IsArray, IsDefined, IsIn, IsInt, IsNumber, IsOptional, IsString, Max, Min,
@@ -168,8 +170,14 @@ export namespace ILectureV2 {
 
     @IsOptional()
     @IsString()
-    @IsIn(['code', 'popular', 'studentCount'], { message: 'order must be one of \'code\', \'popular\', \'studentCount\'' })
-    order?: LectureOrderQuery
+    @IsIn(COURSE_ORDERS, { message: `order must be one of ${COURSE_ORDERS.map((o) => `'${o}'`).join(', ')}` })
+    @ApiPropertyOptional({
+      enum: COURSE_ORDERS,
+      default: 'code',
+      description:
+        'code: 과목 코드 순(기본), highestRated: 평점 높은 순, mostInDemand: 인기 많은 순(분반의 OTL 시간표에 담은 인원 / 정원)',
+    })
+    order?: CourseOrderQuery
 
     @IsOptional()
     @IsNumber()

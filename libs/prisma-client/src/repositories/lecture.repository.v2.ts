@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { LectureOrderQuery } from '@otl/server-nest/common/interfaces/v2/ICourseV2'
+import { CourseOrderQuery } from '@otl/server-nest/common/interfaces/v2/ICourseV2'
 import { Prisma } from '@prisma/client'
 
 import { PrismaService } from '@otl/prisma-client/prisma.service'
@@ -7,7 +7,7 @@ import { PrismaService } from '@otl/prisma-client/prisma.service'
 import { ELecture } from '../entities/ELecture'
 import { ELectureV2 } from '../entities/ELectureV2'
 import { EProfessorV2 } from '../entities/EProfessorV2'
-import { CourseRepositoryV2 } from './course.v2.repository'
+import { bayesianRating, CourseRepositoryV2, rankIdsByScore } from './course.v2.repository'
 
 @Injectable()
 export class LectureRepositoryV2 {
@@ -27,7 +27,7 @@ export class LectureRepositoryV2 {
     day: number | undefined,
     begin: number | undefined,
     end: number | undefined,
-    order: LectureOrderQuery | undefined,
+    order: CourseOrderQuery | undefined,
     limit: number | undefined,
     offset: number | undefined,
   ): Promise<ELectureV2.Basic[]> {
@@ -65,12 +65,18 @@ export class LectureRepositoryV2 {
       defaultFilter,
       levelFilter,
     ].filter((filter): filter is object => filter !== null)
+
+    if (order === 'highestRated' || order === 'mostInDemand') {
+      return this.getLecturesRankedBy(filters, order, offset ?? 0, limit ?? DEFAULT_LIMIT)
+    }
+
+    // [과목 코드 순] (기본)
     const queryResult = await this.prisma.subject_lecture.findMany({
       where: {
         AND: filters,
       },
       select: ELectureV2.BasicArgs.select,
-      orderBy: this.lectureOrderBy(order),
+      orderBy: this.codeOrderBy(),
       skip: offset ?? 0,
       take: limit ?? DEFAULT_LIMIT,
     })
@@ -78,28 +84,65 @@ export class LectureRepositoryV2 {
     return queryResult
   }
 
-  private lectureOrderBy(order?: LectureOrderQuery): Prisma.subject_lectureOrderByWithRelationInput[] {
-    /**
-     * [인기순, 수강자 많은 순]
-     * 1) review_total_weight 2) (old_code, class_no) 3) id
-     * 과목 사전은 new_code를, 시간표는 old_code를 기준으로 씀.
-     *
-     * [과목 코드 순]
-     * 1) year 2) semester 3) old_code 4) class_no 5) id
-     * 기존 정렬 순서 유지
-     */
-    switch (order) {
-      // 인기순
-      case 'popular':
-        return [{ course: { review_total_weight: 'desc' } }, { old_code: 'asc' }, { class_no: 'asc' }, { id: 'asc' }]
-      // 수강자 많은 순
-      case 'studentCount':
-        return [{ num_people: 'desc' }, { old_code: 'asc' }, { class_no: 'asc' }, { id: 'asc' }]
-      // 과목 코드 순 (default)
-      case 'code':
-      default:
-        return [{ year: 'desc' }, { semester: 'desc' }, { old_code: 'asc' }, { class_no: 'asc' }, { id: 'asc' }]
+  /**
+   * 과목사전(CourseRepositoryV2)과 같은 기준으로 분반 단위 정렬. 점수가 없으면 맨 뒤, 동점이면 과목 코드 순.
+   * - highestRated: 분반의 후기 점수(같은 과목·교수 후기 기준)에 과목과 같은 전체 평균으로 베이지안 보정
+   * - mostInDemand: 분반의 (OTL 시간표에 담은 인원 / 정원). 검색이 학기 단위라 해당 학기 분반 기준. 정원 0이면 점수 없음
+   * Prisma는 계산식으로 orderBy를 못 하므로 id를 메모리에서 정렬한 뒤 요청한 페이지만 조회한다.
+   */
+  private async getLecturesRankedBy(
+    filters: object[],
+    order: 'highestRated' | 'mostInDemand',
+    offset: number,
+    limit: number,
+  ): Promise<ELectureV2.Basic[]> {
+    // 이미 과목 코드 순이므로 rankIdsByScore의 stable sort에서 동점 처리 기준이 됨
+    const [lectures, globalMean] = await Promise.all([
+      this.prisma.subject_lecture.findMany({
+        where: { AND: filters },
+        select: {
+          id: true,
+          grade_sum: true,
+          load_sum: true,
+          speech_sum: true,
+          review_total_weight: true,
+          num_people: true,
+          limit: true,
+        },
+        orderBy: this.codeOrderBy(),
+      }),
+      order === 'highestRated' ? this.courseRepository.getGlobalMeanRating() : Promise.resolve(0),
+    ])
+
+    const scoreById = new Map<number, number>()
+    for (const l of lectures) {
+      if (order === 'highestRated' && l.review_total_weight > 0) {
+        scoreById.set(l.id, bayesianRating(l.grade_sum + l.load_sum + l.speech_sum, l.review_total_weight, globalMean))
+      }
+      if (order === 'mostInDemand' && l.limit > 0) {
+        scoreById.set(l.id, (l.num_people ?? 0) / l.limit)
+      }
     }
+
+    const pageIds = rankIdsByScore(
+      lectures.map((l) => l.id),
+      scoreById,
+    ).slice(offset, offset + limit)
+    const page = await this.prisma.subject_lecture.findMany({
+      where: { id: { in: pageIds } },
+      select: ELectureV2.BasicArgs.select,
+    })
+    const lectureById = new Map(page.map((l) => [l.id, l]))
+    return pageIds.map((id) => lectureById.get(id)).filter((l): l is ELectureV2.Basic => l !== undefined)
+  }
+
+  /**
+   * [과목 코드 순]
+   * 1) year 2) semester 3) old_code 4) class_no 5) id
+   * 과목 사전은 new_code를, 시간표는 old_code를 기준으로 씀.
+   */
+  private codeOrderBy(): Prisma.subject_lectureOrderByWithRelationInput[] {
+    return [{ year: 'desc' }, { semester: 'desc' }, { old_code: 'asc' }, { class_no: 'asc' }, { id: 'asc' }]
   }
 
   getResearchLectureQuery(): Prisma.subject_lectureWhereInput {

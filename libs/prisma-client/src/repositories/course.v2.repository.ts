@@ -16,6 +16,21 @@ export const RATING_PRIOR_WEIGHT = 10
 type CurrentSemester = { year: number, semester: number }
 
 /**
+ * 점수 높은 순으로 id 정렬. 점수가 없는 id는 맨 뒤.
+ * 입력 순서(과목 코드 순)를 유지하는 stable sort라 동점이면 입력 순서를 따름.
+ */
+export function rankIdsByScore(ids: number[], scoreById: Map<number, number>): number[] {
+  return [...ids].sort((a, b) => {
+    const sa = scoreById.get(a)
+    const sb = scoreById.get(b)
+    if (sa === sb) return 0
+    if (sa === undefined) return 1
+    if (sb === undefined) return -1
+    return sb - sa
+  })
+}
+
+/**
  * grade_sum·load_sum·speech_sum은 각각 Σ(가중치 × 점수 × 3)이므로
  * 세 합을 더한 값 ÷ (9 × 가중치 합) = 세 점수 평균(0~5)의 가중평균.
  */
@@ -150,9 +165,7 @@ export class CourseRepositoryV2 {
     ).map((course) => course.id)
 
     const scoreById = await getScoreById(courseIds)
-    const pageIds = [...courseIds]
-      .sort((a, b) => (scoreById.get(b) ?? -1) - (scoreById.get(a) ?? -1))
-      .slice(offset, offset + limit)
+    const pageIds = rankIdsByScore(courseIds, scoreById).slice(offset, offset + limit)
 
     const courses = await this.prisma.subject_course.findMany({
       select: ECourseV2.BasicWithProfessorsArgs.select,
@@ -173,8 +186,7 @@ export class CourseRepositoryV2 {
    * 후기가 없는 과목(review_total_weight = 0)은 점수 없음.
    */
   private async getRatingById(courseIds: number[]): Promise<Map<number, number>> {
-    const ratedOnly = { review_total_weight: { gt: 0 } }
-    const [courses, total] = await Promise.all([
+    const [courses, globalMean] = await Promise.all([
       this.prisma.subject_course.findMany({
         select: {
           id: true,
@@ -183,25 +195,10 @@ export class CourseRepositoryV2 {
           speech_sum: true,
           review_total_weight: true,
         },
-        where: { id: { in: courseIds }, ...ratedOnly },
+        where: { id: { in: courseIds }, review_total_weight: { gt: 0 } },
       }),
-      // 보정 기준인 전체 평균은 검색 조건과 무관하게 후기가 있는 전체 과목으로 계산
-      this.prisma.subject_course.aggregate({
-        where: ratedOnly,
-        _sum: {
-          grade_sum: true,
-          load_sum: true,
-          speech_sum: true,
-          review_total_weight: true,
-        },
-      }),
+      this.getGlobalMeanRating(),
     ])
-
-    const { _sum: totalSum } = total
-    const globalMean = meanScore(
-      (totalSum.grade_sum ?? 0) + (totalSum.load_sum ?? 0) + (totalSum.speech_sum ?? 0),
-      totalSum.review_total_weight ?? 0,
-    )
     return new Map(
       courses.map((c) => [
         c.id,
@@ -211,8 +208,25 @@ export class CourseRepositoryV2 {
   }
 
   /**
-   * [관심 많은 순]
-   * 관심도 = 이번 학기 분반들의 (OTL 시간표에 담은 인원 합 / 정원 합).
+   * 베이지안 보정 기준인 전체 평균 평점(0~5). 검색 조건과 무관하게 후기가 있는 전체 과목으로 계산.
+   * 과목·강의 정렬이 같은 기준을 쓰도록 공개.
+   */
+  public async getGlobalMeanRating(): Promise<number> {
+    const { _sum: sum } = await this.prisma.subject_course.aggregate({
+      where: { review_total_weight: { gt: 0 } },
+      _sum: {
+        grade_sum: true,
+        load_sum: true,
+        speech_sum: true,
+        review_total_weight: true,
+      },
+    })
+    return meanScore((sum.grade_sum ?? 0) + (sum.load_sum ?? 0) + (sum.speech_sum ?? 0), sum.review_total_weight ?? 0)
+  }
+
+  /**
+   * [인기 많은 순]
+   * 인기도 = 이번 학기 분반들의 (OTL 시간표에 담은 인원 합 / 정원 합).
    * num_people은 실제 수강신청 인원이 아니라 OTL 시간표에 담은 사용자 수 (학사 동기화는 정원만 제공).
    * 정원이 0인(제한 없는) 분반은 제외. 이번 학기에 개설되지 않았거나 정원 정보가 없는 과목은 점수 없음.
    */

@@ -7,11 +7,9 @@ import {
 import { IDepartmentV2 } from './IDepartmentV2'
 import { IProfessorV2 } from './IProfessorV2'
 
-// 과목 목록 정렬: code = 과목 코드 순(기본), highestRated = 평점 높은 순, mostInDemand = 관심 많은 순(이번 학기 OTL 시간표에 담은 인원 / 정원)
+// 과목사전·시간표 강의 검색 공통 정렬: code = 과목 코드 순(기본), highestRated = 평점 높은 순, mostInDemand = 인기 많은 순(이번 학기 OTL 시간표에 담은 인원 / 정원)
 export const COURSE_ORDERS = ['code', 'highestRated', 'mostInDemand'] as const
 export type CourseOrderQuery = (typeof COURSE_ORDERS)[number]
-// 강의(시간표) 목록 정렬. 과목 정렬과 별개
-export type LectureOrderQuery = 'code' | 'popular' | 'studentCount'
 export type level = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900
 export type CourseType = 'ALL' | 'BR' | 'BE' | 'MR' | 'ME' | 'MGC' | 'HSE' | 'GR' | 'EG' | 'OE' | 'ETC'
 
@@ -141,7 +139,7 @@ export namespace ICourseV2 {
       enum: COURSE_ORDERS,
       default: 'code',
       description:
-        'code: 과목 코드 순(기본), highestRated: 평점 높은 순, mostInDemand: 관심 많은 순(이번 학기 OTL 시간표에 담은 인원 / 정원, 이번 학기 미개설 과목은 맨 뒤)',
+        'code: 과목 코드 순(기본), highestRated: 평점 높은 순, mostInDemand: 인기 많은 순(이번 학기 OTL 시간표에 담은 인원 / 정원, 이번 학기 미개설 과목은 맨 뒤)',
     })
     order?: CourseOrderQuery
 
