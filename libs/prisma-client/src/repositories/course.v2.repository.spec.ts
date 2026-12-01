@@ -1,32 +1,39 @@
-import { CourseRepositoryV2 } from './course.v2.repository'
+import { bayesianRating, meanScore, RATING_PRIOR_WEIGHT } from './course.v2.repository'
 
-describe('CourseRepositoryV2.departmentCodeFilter', () => {
-  const repository = new CourseRepositoryV2({} as any)
+// DB 저장 방식과 같게: 각 *_sum = Σ(가중치 × 점수 × 3), 세 합을 더한 값
+const scoreSumOf = (weight: number, avgOfThree: number) => weight * avgOfThree * 9
 
-  it('returns null when no department code is given', () => {
-    expect(repository.departmentCodeFilter(undefined)).toBeNull()
+describe('meanScore', () => {
+  it('converts DB sums back to the 0-5 average', () => {
+    expect(meanScore(scoreSumOf(6, 4), 6)).toBeCloseTo(4)
   })
 
-  it('matches every department sharing the given codes', () => {
-    expect(repository.departmentCodeFilter(['TS', 'CS'])).toEqual({
-      OR: [{ subject_department: { code: { in: ['TS', 'CS'] } } }],
-    })
+  it('returns 0 when there is no weight', () => {
+    expect(meanScore(0, 0)).toBe(0)
+  })
+})
+
+describe('bayesianRating', () => {
+  const globalMean = 3.5
+
+  it('pulls a course with few reviews toward the global mean', () => {
+    // 후기 1개 만점(가중치 2) → (10×3.5 + 2×5) / 12
+    expect(bayesianRating(scoreSumOf(2, 5), 2, globalMean)).toBeCloseTo(3.75)
   })
 
-  it('treats ETC as every department outside the major codes', () => {
-    const filter = repository.departmentCodeFilter(['ETC']) as { OR: any[] }
-
-    expect(filter.OR).toHaveLength(1)
-    const { notIn } = filter.OR[0].subject_department.code
-    expect(notIn).toEqual(expect.arrayContaining(['CS', 'TS', 'AIC']))
-    expect(notIn).not.toContain('ETC')
+  it('keeps a course with many reviews close to its own average', () => {
+    // 가중치 60, 평균 4.5 → (10×3.5 + 60×4.5) / 70
+    expect(bayesianRating(scoreSumOf(60, 4.5), 60, globalMean)).toBeCloseTo(4.357, 3)
   })
 
-  it('combines codes and ETC with OR', () => {
-    const filter = repository.departmentCodeFilter(['TS', 'ETC']) as { OR: any[] }
+  it('ranks many good reviews above one perfect review', () => {
+    const onePerfect = bayesianRating(scoreSumOf(2, 5), 2, globalMean)
+    const manyGood = bayesianRating(scoreSumOf(60, 4.5), 60, globalMean)
+    expect(manyGood).toBeGreaterThan(onePerfect)
+  })
 
-    expect(filter.OR).toHaveLength(2)
-    expect(filter.OR[0]).toEqual({ subject_department: { code: { in: ['TS'] } } })
-    expect(filter.OR[1].subject_department.code.notIn).toEqual(expect.arrayContaining(['TS']))
+  it('uses C = 10 by default', () => {
+    expect(RATING_PRIOR_WEIGHT).toBe(10)
+    expect(bayesianRating(0, 0, globalMean)).toBeCloseTo(globalMean)
   })
 })

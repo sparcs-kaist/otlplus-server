@@ -7,6 +7,30 @@ import { formatNewLectureCodeWithDot } from '@otl/prisma-client/common'
 import { ECourseV2 } from '../entities/ECourseV2'
 import { PrismaService } from '../prisma.service'
 
+/**
+ * 베이지안 보정 강도. 평균 점수짜리 가상 후기를 가중치 합 기준 이만큼 더해서 계산함.
+ * 후기 가중치는 (√좋아요 + 2) × 0.85^(경과 연수)라, 10 ≈ 좋아요 없는 올해 후기 5개.
+ */
+export const RATING_PRIOR_WEIGHT = 10
+
+/**
+ * grade_sum·load_sum·speech_sum은 각각 Σ(가중치 × 점수 × 3)이므로
+ * 세 합을 더한 값 ÷ (9 × 가중치 합) = 세 점수 평균(0~5)의 가중평균.
+ */
+export function meanScore(scoreSum: number, weight: number): number {
+  return weight > 0 ? scoreSum / (9 * weight) : 0
+}
+
+/** (C × 전체 평균 + 과목 점수 합) / (C + 과목 가중치 합). 점수 합은 meanScore와 같은 단위(DB의 세 합을 더한 값) */
+export function bayesianRating(
+  scoreSum: number,
+  weight: number,
+  globalMean: number,
+  priorWeight: number = RATING_PRIOR_WEIGHT,
+): number {
+  return (priorWeight * globalMean + scoreSum / 9) / (priorWeight + weight)
+}
+
 @Injectable()
 export class CourseRepositoryV2 {
   constructor(private readonly prisma: PrismaService) {}
@@ -141,20 +165,46 @@ export class CourseRepositoryV2 {
 
   /**
    * [평점 높은 순]
-   * 평점 = 후기의 성적·널널·강의 평균의 평균. 후기가 없는 과목은 점수 없음.
+   * 평점 = 후기의 성적·널널·강의 점수 평균(0~5)을 후기 가중치로 가중평균한 값에 베이지안 보정을 적용.
+   * 후기가 적은 과목은 전체 평균 쪽으로 당겨져, 후기 몇 개로 상위를 차지하지 못하게 함.
+   * 후기가 없는 과목(review_total_weight = 0)은 점수 없음.
    */
   private async getRatingById(courseIds: number[]): Promise<Map<number, number>> {
-    const courses = await this.prisma.subject_course.findMany({
-      select: {
-        id: true,
-        grade_sum: true,
-        load_sum: true,
-        speech_sum: true,
-        review_total_weight: true,
-      },
-      where: { id: { in: courseIds }, review_total_weight: { gt: 0 } },
-    })
-    return new Map(courses.map((c) => [c.id, (c.grade_sum + c.load_sum + c.speech_sum) / (3 * c.review_total_weight)]))
+    const ratedOnly = { review_total_weight: { gt: 0 } }
+    const [courses, total] = await Promise.all([
+      this.prisma.subject_course.findMany({
+        select: {
+          id: true,
+          grade_sum: true,
+          load_sum: true,
+          speech_sum: true,
+          review_total_weight: true,
+        },
+        where: { id: { in: courseIds }, ...ratedOnly },
+      }),
+      // 보정 기준인 전체 평균은 검색 조건과 무관하게 후기가 있는 전체 과목으로 계산
+      this.prisma.subject_course.aggregate({
+        where: ratedOnly,
+        _sum: {
+          grade_sum: true,
+          load_sum: true,
+          speech_sum: true,
+          review_total_weight: true,
+        },
+      }),
+    ])
+
+    const { _sum: totalSum } = total
+    const globalMean = meanScore(
+      (totalSum.grade_sum ?? 0) + (totalSum.load_sum ?? 0) + (totalSum.speech_sum ?? 0),
+      totalSum.review_total_weight ?? 0,
+    )
+    return new Map(
+      courses.map((c) => [
+        c.id,
+        bayesianRating(c.grade_sum + c.load_sum + c.speech_sum, c.review_total_weight, globalMean),
+      ]),
+    )
   }
 
   /**
