@@ -13,6 +13,8 @@ import { PrismaService } from '../prisma.service'
  */
 export const RATING_PRIOR_WEIGHT = 10
 
+type CurrentSemester = { year: number, semester: number }
+
 /**
  * grade_sum·load_sum·speech_sum은 각각 Σ(가중치 × 점수 × 3)이므로
  * 세 합을 더한 값 ÷ (9 × 가중치 합) = 세 점수 평균(0~5)의 가중평균.
@@ -82,6 +84,7 @@ export class CourseRepositoryV2 {
     order: CourseOrderQuery | undefined,
     offset: number | undefined,
     limit: number | undefined,
+    currentSemester?: CurrentSemester, // mostInDemand 정렬에서만 사용
   ): Promise<{ queryResult: ECourseV2.BasicWithProfessors[], totalCount: number }> {
     const DEFAULT_LIMIT = 150
     const departmentFilter = this.departmentFilter(department)
@@ -102,8 +105,8 @@ export class CourseRepositoryV2 {
     if (order === 'highestRated') {
       return this.getCoursesRankedBy(filterList, offset ?? 0, limit ?? DEFAULT_LIMIT, (ids) => this.getRatingById(ids))
     }
-    if (order === 'mostCompetitive') {
-      return this.getCoursesRankedBy(filterList, offset ?? 0, limit ?? DEFAULT_LIMIT, (ids) => this.getCompetitionRateById(ids))
+    if (order === 'mostInDemand') {
+      return this.getCoursesRankedBy(filterList, offset ?? 0, limit ?? DEFAULT_LIMIT, (ids) => this.getDemandRateById(ids, currentSemester))
     }
 
     // [과목 코드 순] (기본) 1) new_code 2) id
@@ -208,34 +211,31 @@ export class CourseRepositoryV2 {
   }
 
   /**
-   * [경쟁률 높은 순]
-   * 경쟁률 = 가장 최근 개설 학기의 (전체 분반 수강 인원 합 / 전체 분반 정원 합).
-   * 정원이 0인(제한 없는) 분반은 제외하고, 그런 분반만 있는 과목은 점수 없음.
+   * [관심 많은 순]
+   * 관심도 = 이번 학기 분반들의 (OTL 시간표에 담은 인원 합 / 정원 합).
+   * num_people은 실제 수강신청 인원이 아니라 OTL 시간표에 담은 사용자 수 (학사 동기화는 정원만 제공).
+   * 정원이 0인(제한 없는) 분반은 제외. 이번 학기에 개설되지 않았거나 정원 정보가 없는 과목은 점수 없음.
    */
-  private async getCompetitionRateById(courseIds: number[]): Promise<Map<number, number>> {
+  private async getDemandRateById(
+    courseIds: number[],
+    currentSemester: CurrentSemester | undefined,
+  ): Promise<Map<number, number>> {
+    if (!currentSemester) return new Map()
     const sums = await this.prisma.subject_lecture.groupBy({
-      by: ['course_id', 'year', 'semester'],
-      where: { course_id: { in: courseIds }, deleted: false, limit: { gt: 0 } },
+      by: ['course_id'],
+      where: {
+        course_id: { in: courseIds },
+        year: currentSemester.year,
+        semester: currentSemester.semester,
+        deleted: false,
+        limit: { gt: 0 },
+      },
       _sum: { num_people: true, limit: true },
     })
-    type SemesterSum = { year: number, semester: number, numPeople: number, limit: number }
-    const latestById = new Map<number, SemesterSum>()
-    for (const {
-      course_id, year, semester, _sum: sum,
-    } of sums) {
-      const prev = latestById.get(course_id)
-      if (!prev || year > prev.year || (year === prev.year && semester > prev.semester)) {
-        latestById.set(course_id, {
-          year,
-          semester,
-          numPeople: sum.num_people ?? 0,
-          limit: sum.limit ?? 0,
-        })
-      }
-    }
     const rateById = new Map<number, number>()
-    for (const [courseId, { numPeople, limit }] of latestById) {
-      if (limit > 0) rateById.set(courseId, numPeople / limit)
+    for (const { course_id, _sum: sum } of sums) {
+      const limitSum = sum.limit ?? 0
+      if (limitSum > 0) rateById.set(course_id, (sum.num_people ?? 0) / limitSum)
     }
     return rateById
   }
