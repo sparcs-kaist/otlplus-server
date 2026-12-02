@@ -76,6 +76,8 @@ export class CoursesServiceV2 {
     if (department && departmentCode) {
       throw new BadRequestException('department and departmentCode cannot be used together')
     }
+    // 학기 정보가 없으면 모든 course를 미개설로 취급
+    const currentSemester: subject_semester | undefined = await this.semestersService.getCurrentSemester()
     const { queryResult, totalCount } = await this.courseRepository.getCourses(
       department,
       departmentCode,
@@ -86,10 +88,9 @@ export class CoursesServiceV2 {
       order,
       offset,
       limit,
+      currentSemester ? { year: currentSemester.year, semester: currentSemester.semester } : undefined,
     )
 
-    // 학기 정보가 없으면 모든 course를 미개설로 취급
-    const currentSemester: subject_semester | undefined = await this.semestersService.getCurrentSemester()
     const [openCourseIds, userTakenCourseIds] = await Promise.all([
       currentSemester
         ? this.courseRepository.getOpenCourseIds(
