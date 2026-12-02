@@ -2,6 +2,8 @@ import { CacheInterceptor, CacheTTL } from '@nestjs/cache-manager'
 import {
   Controller, ExecutionContext, Get, Param, Query, UseInterceptors,
 } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiClientVersions } from '@otl/server-nest/common/decorators/api-client-versions.decorator'
 import { GetUser } from '@otl/server-nest/common/decorators/get-user.decorator'
 import { Public } from '@otl/server-nest/common/decorators/skip-auth.decorator'
 import { ILecture, IReview } from '@otl/server-nest/common/interfaces'
@@ -9,6 +11,8 @@ import { session_userprofile } from '@prisma/client'
 
 import { LecturesService } from './lectures.service'
 
+@ApiTags('Lectures')
+@ApiClientVersions('v1')
 @Controller('api/lectures')
 export class LecturesController {
   constructor(private readonly LectureService: LecturesService) {}

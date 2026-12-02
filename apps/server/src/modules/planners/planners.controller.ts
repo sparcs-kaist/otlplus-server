@@ -1,6 +1,8 @@
 import {
   Body, Controller, Delete, Get, Param, Patch, Post, Query, UnauthorizedException,
 } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiClientVersions } from '@otl/server-nest/common/decorators/api-client-versions.decorator'
 import { GetUser } from '@otl/server-nest/common/decorators/get-user.decorator'
 import { IPlanner } from '@otl/server-nest/common/interfaces'
 import { PlannerPipe } from '@otl/server-nest/common/pipe/planner.pipe'
@@ -11,6 +13,8 @@ import { session_userprofile } from '@prisma/client'
 
 import { PlannersService } from './planners.service'
 
+@ApiTags('Planners')
+@ApiClientVersions('v1')
 @Controller('api/users/:id/planners')
 export class PlannersController {
   constructor(
