@@ -1,6 +1,8 @@
 import {
   BadRequestException, Controller, ExecutionContext, Get, Param, ParseIntPipe, Query,
 } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiClientVersions } from '@otl/server-nest/common/decorators/api-client-versions.decorator'
 import { GetLanguage, Language } from '@otl/server-nest/common/decorators/get-language.decorator'
 import { GetUser } from '@otl/server-nest/common/decorators/get-user.decorator'
 import { Public } from '@otl/server-nest/common/decorators/skip-auth.decorator'
@@ -9,6 +11,8 @@ import { session_userprofile } from '@prisma/client'
 
 import { CoursesServiceV2 } from './courses.service'
 
+@ApiTags('Courses')
+@ApiClientVersions('v2')
 @Controller('api/v2/courses')
 export class CourseControllerV2 {
   constructor(private readonly coursesService: CoursesServiceV2) {}

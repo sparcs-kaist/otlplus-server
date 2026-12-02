@@ -1,6 +1,8 @@
 import {
   Body, Controller, Get, Post, Query, Req, Res, Session,
 } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiClientVersions } from '@otl/server-nest/common/decorators/api-client-versions.decorator'
 import { GetUser } from '@otl/server-nest/common/decorators/get-user.decorator'
 import { Public, Public as PublicForGuard } from '@otl/server-nest/common/decorators/skip-auth.decorator'
 import { IAuth, IUser } from '@otl/server-nest/common/interfaces'
@@ -13,6 +15,8 @@ import { UserService } from '../user/user.service'
 import { AuthService } from './auth.service'
 import { Client } from './utils/sparcs-sso'
 
+@ApiTags('Authentication')
+@ApiClientVersions('v1', 'v2')
 @Controller('session')
 export class AuthController {
   private readonly ssoClient
@@ -219,6 +223,7 @@ export class AuthController {
   }
 
   @Get('info')
+  @ApiClientVersions('v1')
   async getUserProfile(@GetUser() user: session_userprofile): Promise<IUser.Profile> {
     /*
     @Todo

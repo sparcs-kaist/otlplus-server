@@ -1,6 +1,8 @@
 import {
   Body, Controller, Get, InternalServerErrorException, Post,
 } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiClientVersions } from '@otl/server-nest/common/decorators/api-client-versions.decorator'
 import { SyncApiKeyAuth } from '@otl/server-nest/common/decorators/sync-api-key-auth.decorator'
 import { ISemester } from '@otl/server-nest/common/interfaces'
 import { ISync } from '@otl/server-nest/common/interfaces/ISync'
@@ -9,6 +11,8 @@ import { toJsonSemester } from '@otl/server-nest/common/serializer/semester.seri
 import { SyncScholarDBService } from './syncScholarDB.service'
 import { SyncTakenLectureService } from './syncTakenLecture.service'
 
+@ApiTags('Operations')
+@ApiClientVersions('internal')
 @Controller('api/sync')
 export class SyncController {
   constructor(

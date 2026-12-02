@@ -1,6 +1,8 @@
 import {
   Body, Controller, Delete, Get, Param, Patch, Post, Query,
 } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiClientVersions } from '@otl/server-nest/common/decorators/api-client-versions.decorator'
 import { GetUser } from '@otl/server-nest/common/decorators/get-user.decorator'
 import { ITimetable } from '@otl/server-nest/common/interfaces'
 import { ICustomblock } from '@otl/server-nest/common/interfaces/ICustomblock'
@@ -12,6 +14,8 @@ import { TimetablesService } from './timetables.service'
 
 // toHHmm function removed - now using integer minutes directly (e.g., 780 = 13:00)
 
+@ApiTags('Timetables')
+@ApiClientVersions('v1')
 @Controller('/api/users/:userId/timetables')
 export class TimetablesController {
   constructor(

@@ -12,6 +12,8 @@ import {
   Query,
   UnauthorizedException,
 } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiClientVersions } from '@otl/server-nest/common/decorators/api-client-versions.decorator'
 import { GetLanguage, Language } from '@otl/server-nest/common/decorators/get-language.decorator'
 import { GetUser } from '@otl/server-nest/common/decorators/get-user.decorator'
 import { ICourseV2, IUserV2 } from '@otl/server-nest/common/interfaces/v2'
@@ -20,10 +22,13 @@ import { session_userprofile } from '@prisma/client'
 
 import { UserServiceV2 } from './user.service'
 
+@ApiTags('Account')
+@ApiClientVersions('v2')
 @Controller('/api/v2/users')
 export class UserControllerV2 {
   constructor(private readonly userServiceV2: UserServiceV2) {}
 
+  @ApiTags('Reviews')
   @Get('writable-review')
   async getUserTakenCourses(
     @GetUser() user: session_userprofile,
@@ -35,6 +40,7 @@ export class UserControllerV2 {
     throw new HttpException('Can\'t find user', 401)
   }
 
+  @ApiTags('Reviews')
   @Get('written-reviews')
   async getUserWrittenReviews(
     @GetUser() user: session_userprofile,
@@ -79,6 +85,7 @@ export class UserControllerV2 {
     return await this.userServiceV2.getUserLectures(user, language)
   }
 
+  @ApiTags('Timetables')
   @Get(':userId/wishlist')
   async getWishlist(
     @Param('userId', ParseIntPipe) userId: number,
@@ -93,6 +100,7 @@ export class UserControllerV2 {
     return await this.userServiceV2.getWishlist(user, query, language)
   }
 
+  @ApiTags('Timetables')
   @Patch(':userId/wishlist')
   async updateWishlist(
     @Param('userId', ParseIntPipe) userId: number,
@@ -106,6 +114,7 @@ export class UserControllerV2 {
     await this.userServiceV2.updateWishlist(user, body)
   }
 
+  @ApiTags('Reviews')
   @Get(':userId/reviews/liked')
   async getUserLikedReviews(
     @Param('userId', ParseIntPipe) userId: number,

@@ -1,12 +1,16 @@
 import {
   Controller, Get, HttpException, Param, Query,
 } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiClientVersions } from '@otl/server-nest/common/decorators/api-client-versions.decorator'
 import { GetUser } from '@otl/server-nest/common/decorators/get-user.decorator'
 import { ICourse, IReview, IUser } from '@otl/server-nest/common/interfaces'
 import { session_userprofile } from '@prisma/client'
 
 import { UserService } from './user.service'
 
+@ApiTags('Account')
+@ApiClientVersions('v1')
 @Controller('api/users')
 export class UserController {
   constructor(private readonly userService: UserService) {}

@@ -5,10 +5,73 @@
     "version": "1.0.0",
     "description": "OTL PLUS main Server의 Swagger 문서입니다."
   },
+  "tags": [
+    {
+      "name": "V1 전체",
+      "description": "v1 클라이언트가 사용하는 API"
+    },
+    {
+      "name": "V2 전체",
+      "description": "v2 클라이언트가 사용하는 API"
+    },
+    {
+      "name": "App 전용",
+      "description": "앱 전용 API"
+    },
+    {
+      "name": "Internal",
+      "description": "서버 운영 및 내부용 API"
+    },
+    {
+      "name": "Authentication",
+      "description": "로그인, 로그아웃, 세션 API"
+    },
+    {
+      "name": "Account",
+      "description": "사용자, 약관, 디바이스 API"
+    },
+    {
+      "name": "Courses",
+      "description": "교과목 API"
+    },
+    {
+      "name": "Lectures",
+      "description": "개설 강의 API"
+    },
+    {
+      "name": "Reviews",
+      "description": "강의 후기 API"
+    },
+    {
+      "name": "Academic",
+      "description": "학기, 학과, 일정, 트랙 API"
+    },
+    {
+      "name": "Timetables",
+      "description": "시간표 API"
+    },
+    {
+      "name": "Planners",
+      "description": "졸업플래너 API"
+    },
+    {
+      "name": "Social",
+      "description": "Daily TF (친구/웬투밋) API"
+    },
+    {
+      "name": "Notifications",
+      "description": "알림 및 공지 API"
+    },
+    {
+      "name": "Operations",
+      "description": "상태 확인 및 데이터 동기화 API"
+    }
+  ],
   "paths": {
     "/": {
       "get": {
         "summary": "AppController.getHello",
+        "tags": ["Internal", "Operations"],
         "responses": {
           "200": {
             "description": "OK",
@@ -27,6 +90,7 @@
     "/agreement/user": {
       "get": {
         "summary": "AgreementController.getUserAgreement",
+        "tags": ["V1 전체", "Account"],
         "responses": {
           "200": {
             "description": "OK",
@@ -55,6 +119,7 @@
       },
       "patch": {
         "summary": "AgreementController.allowOrDisAllow",
+        "tags": ["V1 전체", "Account"],
         "responses": {
           "200": {
             "description": "OK",
@@ -82,6 +147,7 @@
     "/agreement/user/modal": {
       "patch": {
         "summary": "AgreementController.toggleModal",
+        "tags": ["V1 전체", "Account"],
         "responses": {
           "200": {
             "description": "OK",
@@ -109,6 +175,7 @@
     "/session/login": {
       "get": {
         "summary": "AuthController.user_login",
+        "tags": ["V1 전체", "V2 전체", "Authentication"],
         "responses": {
           "200": {
             "description": "OK",
@@ -145,6 +212,7 @@
     "/session/login/callback": {
       "get": {
         "summary": "AuthController.loginCallback",
+        "tags": ["V1 전체", "V2 전체", "Authentication"],
         "responses": {
           "200": {
             "description": "OK",
@@ -189,6 +257,7 @@
     "/session/register-oneapp": {
       "post": {
         "summary": "AuthController.registerOneApp",
+        "tags": ["V1 전체", "V2 전체", "Authentication"],
         "responses": {
           "200": {
             "description": "OK",
@@ -226,6 +295,7 @@
     "/session/refresh": {
       "post": {
         "summary": "AuthController.refreshToken",
+        "tags": ["V1 전체", "V2 전체", "Authentication"],
         "responses": {
           "200": {
             "description": "OK",
@@ -254,6 +324,7 @@
     "/session/info": {
       "get": {
         "summary": "AuthController.getUserProfile",
+        "tags": ["V1 전체", "Authentication"],
         "responses": {
           "200": {
             "description": "OK",
@@ -271,6 +342,7 @@
     "/session": {
       "get": {
         "summary": "AuthController.home",
+        "tags": ["V1 전체", "V2 전체", "Authentication"],
         "responses": {
           "200": {
             "description": "OK",
@@ -289,6 +361,7 @@
     "/session/logout": {
       "get": {
         "summary": "AuthController.logout",
+        "tags": ["V1 전체", "V2 전체", "Authentication"],
         "responses": {
           "200": {
             "description": "OK",
@@ -317,6 +390,7 @@
     "/api/courses": {
       "get": {
         "summary": "CourseController.getCourses",
+        "tags": ["V1 전체", "Courses"],
         "responses": {
           "200": {
             "description": "OK",
@@ -348,6 +422,7 @@
     "/api/courses/autocomplete": {
       "get": {
         "summary": "CourseController.getCourseAutocomplete",
+        "tags": ["V1 전체", "Courses"],
         "responses": {
           "200": {
             "description": "OK",
@@ -383,6 +458,7 @@
     "/api/courses/{id}": {
       "get": {
         "summary": "CourseController.getCourseById",
+        "tags": ["V1 전체", "Courses"],
         "responses": {
           "200": {
             "description": "OK",
@@ -411,6 +487,7 @@
     "/api/courses/{id}/lectures": {
       "get": {
         "summary": "CourseController.getLecturesByCourseId",
+        "tags": ["V1 전체", "Courses"],
         "responses": {
           "200": {
             "description": "OK",
@@ -450,6 +527,7 @@
     "/api/courses/{id}/reviews": {
       "get": {
         "summary": "CourseController.getReviewByCourseId",
+        "tags": ["V1 전체", "Courses"],
         "responses": {
           "200": {
             "description": "OK",
@@ -489,6 +567,7 @@
     "/api/courses/{id}/read": {
       "post": {
         "summary": "CourseController.readCourse",
+        "tags": ["V1 전체", "Courses"],
         "responses": {
           "200": {
             "description": "OK",
@@ -516,6 +595,7 @@
     "/device": {
       "post": {
         "summary": "DeviceController.registerDevice",
+        "tags": ["App 전용", "Account"],
         "responses": {
           "200": {
             "description": "OK",
@@ -541,6 +621,7 @@
       },
       "delete": {
         "summary": "DeviceController.unregisterDevice",
+        "tags": ["App 전용", "Account"],
         "responses": {
           "200": {
             "description": "OK",
@@ -566,6 +647,7 @@
       },
       "get": {
         "summary": "DeviceController.getDevice",
+        "tags": ["App 전용", "Account"],
         "responses": {
           "200": {
             "description": "OK",
@@ -588,6 +670,7 @@
       },
       "patch": {
         "summary": "DeviceController.updateDevice",
+        "tags": ["App 전용", "Account"],
         "responses": {
           "200": {
             "description": "OK",
@@ -615,6 +698,7 @@
     "/device/user": {
       "get": {
         "summary": "DeviceController.getUserDevice",
+        "tags": ["App 전용", "Account"],
         "responses": {
           "200": {
             "description": "OK",
@@ -642,6 +726,7 @@
     "/api/users/{userId}/feeds": {
       "get": {
         "summary": "FeedsController.getUserFeeds",
+        "tags": ["V1 전체", "Social"],
         "responses": {
           "200": {
             "description": "OK",
@@ -672,6 +757,7 @@
     "/api/v2/friends": {
       "get": {
         "summary": "FriendsController.getFriends",
+        "tags": ["V2 전체", "Social"],
         "responses": {
           "200": {
             "description": "OK",
@@ -687,6 +773,7 @@
       },
       "post": {
         "summary": "FriendsController.addFriend",
+        "tags": ["V2 전체", "Social"],
         "responses": {
           "200": {
             "description": "OK",
@@ -714,6 +801,7 @@
     "/api/v2/friends/code": {
       "get": {
         "summary": "FriendsController.getCode",
+        "tags": ["V2 전체", "Social"],
         "responses": {
           "200": {
             "description": "OK",
@@ -729,6 +817,7 @@
       },
       "put": {
         "summary": "FriendsController.regenerateCode",
+        "tags": ["V2 전체", "Social"],
         "responses": {
           "200": {
             "description": "OK",
@@ -746,6 +835,7 @@
     "/api/v2/friends/lectures/{lectureId}/overlaps": {
       "get": {
         "summary": "FriendsController.getOverlaps",
+        "tags": ["V2 전체", "Social"],
         "responses": {
           "200": {
             "description": "OK",
@@ -773,6 +863,7 @@
     "/api/v2/friends/{friendId}/favorite": {
       "patch": {
         "summary": "FriendsController.updateFavorite",
+        "tags": ["V2 전체", "Social"],
         "responses": {
           "200": {
             "description": "OK",
@@ -810,6 +901,7 @@
     "/api/v2/friends/{friendId}": {
       "delete": {
         "summary": "FriendsController.deleteFriend",
+        "tags": ["V2 전체", "Social"],
         "responses": {
           "200": {
             "description": "OK",
@@ -834,9 +926,84 @@
         ]
       }
     },
+    "/api/v2/friends/{friendId}/timetables/shared": {
+      "get": {
+        "summary": "FriendsController.getSharedTimetable",
+        "tags": ["V2 전체", "Social"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ITimetableV2.SharedTimetableResDto"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "friendId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ITimetableV2.MyTimetableReqDto"
+            }
+          },
+          {
+            "name": "accept-language",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["en", "ko"]
+            },
+            "description": "en/ko (기본: ko). 언어 헤더 파라미터"
+          }
+        ]
+      }
+    },
+    "/api/v2/friends/{friendId}/timetables/shared/semesters": {
+      "get": {
+        "summary": "FriendsController.getSharedTimetableSemesters",
+        "tags": ["V2 전체", "Social"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ITimetableV2.SharedTimetableSemestersResDto"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "friendId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
     "/api/lectures": {
       "get": {
         "summary": "LecturesController.getLectures",
+        "tags": ["V1 전체", "Lectures"],
         "responses": {
           "200": {
             "description": "OK",
@@ -868,6 +1035,7 @@
     "/api/lectures/autocomplete": {
       "get": {
         "summary": "LecturesController.getLectureAutocomplete",
+        "tags": ["V1 전체", "Lectures"],
         "responses": {
           "200": {
             "description": "OK",
@@ -903,6 +1071,7 @@
     "/api/lectures/{id}": {
       "get": {
         "summary": "LecturesController.getLectureById",
+        "tags": ["V1 전체", "Lectures"],
         "responses": {
           "200": {
             "description": "OK",
@@ -931,6 +1100,7 @@
     "/api/lectures/{lectureId}/reviews": {
       "get": {
         "summary": "LecturesController.getLectureReviews",
+        "tags": ["V1 전체", "Lectures"],
         "responses": {
           "200": {
             "description": "OK",
@@ -970,6 +1140,7 @@
     "/api/lectures/{lectureId}/related-reviews": {
       "get": {
         "summary": "LecturesController.getLectureRelatedReviews",
+        "tags": ["V1 전체", "Lectures"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1009,6 +1180,7 @@
     "/api/notices": {
       "get": {
         "summary": "NoticesController.getNotices",
+        "tags": ["V1 전체", "Notifications"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1030,13 +1202,14 @@
     "/notification/hello": {
       "get": {
         "summary": "NotificationController.getHello",
+        "tags": ["Internal", "Notifications"],
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/import(\"/Users/gerberasmacmini/developer/sparcs/otl/otlplus-server-timetable-items/apps/server/src/modules/notification/domain/notification\").NotificationRequest"
+                  "$ref": "#/components/schemas/import(\"/home/mbp16/IdeaProjects/otlplus-server/apps/server/src/modules/notification/domain/notification\").NotificationRequest"
                 }
               }
             }
@@ -1048,13 +1221,14 @@
     "/notification/read": {
       "post": {
         "summary": "NotificationController.read",
+        "tags": ["App 전용", "Notifications"],
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/import(\"/Users/gerberasmacmini/developer/sparcs/otl/otlplus-server-timetable-items/apps/server/src/modules/notification/domain/notification\").FCMNotificationRequest"
+                  "$ref": "#/components/schemas/import(\"/home/mbp16/IdeaProjects/otlplus-server/apps/server/src/modules/notification/domain/notification\").FCMNotificationRequest"
                 }
               }
             }
@@ -1075,13 +1249,14 @@
     "/notification/user": {
       "patch": {
         "summary": "NotificationController.allowOrDisallow",
+        "tags": ["App 전용", "Notifications"],
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/import(\"/Users/gerberasmacmini/developer/sparcs/otl/otlplus-server-timetable-items/apps/server/src/modules/notification/domain/notification\").UserNotification"
+                  "$ref": "#/components/schemas/import(\"/home/mbp16/IdeaProjects/otlplus-server/apps/server/src/modules/notification/domain/notification\").UserNotification"
                 }
               }
             }
@@ -1102,6 +1277,7 @@
     "/notification/agreements": {
       "get": {
         "summary": "NotificationController.getAgreements",
+        "tags": ["Internal", "Notifications"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1110,7 +1286,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/import(\"/Users/gerberasmacmini/developer/sparcs/otl/otlplus-server-timetable-items/apps/server/src/modules/agreement/domain/UserAgreement\").Agreement"
+                    "$ref": "#/components/schemas/import(\"/home/mbp16/IdeaProjects/otlplus-server/apps/server/src/modules/agreement/domain/UserAgreement\").Agreement"
                   }
                 }
               }
@@ -1122,13 +1298,14 @@
     "/notification": {
       "post": {
         "summary": "NotificationController.createNotification",
+        "tags": ["Internal", "Notifications"],
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/import(\"/Users/gerberasmacmini/developer/sparcs/otl/otlplus-server-timetable-items/apps/server/src/modules/notification/domain/notification\").Notification"
+                  "$ref": "#/components/schemas/import(\"/home/mbp16/IdeaProjects/otlplus-server/apps/server/src/modules/notification/domain/notification\").Notification"
                 }
               }
             }
@@ -1147,13 +1324,14 @@
       },
       "patch": {
         "summary": "NotificationController.updateNotification",
+        "tags": ["Internal", "Notifications"],
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/import(\"/Users/gerberasmacmini/developer/sparcs/otl/otlplus-server-timetable-items/apps/server/src/modules/notification/domain/notification\").Notification"
+                  "$ref": "#/components/schemas/import(\"/home/mbp16/IdeaProjects/otlplus-server/apps/server/src/modules/notification/domain/notification\").Notification"
                 }
               }
             }
@@ -1172,6 +1350,7 @@
       },
       "delete": {
         "summary": "NotificationController.deleteNotification",
+        "tags": ["Internal", "Notifications"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1197,6 +1376,7 @@
       },
       "get": {
         "summary": "NotificationController.getAllNotifications",
+        "tags": ["Internal", "Notifications"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1205,7 +1385,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/import(\"/Users/gerberasmacmini/developer/sparcs/otl/otlplus-server-timetable-items/apps/server/src/modules/notification/domain/notification\").Notification"
+                    "$ref": "#/components/schemas/import(\"/home/mbp16/IdeaProjects/otlplus-server/apps/server/src/modules/notification/domain/notification\").Notification"
                   }
                 }
               }
@@ -1217,6 +1397,7 @@
     "/notification/{name}": {
       "get": {
         "summary": "NotificationController.getNotification",
+        "tags": ["Internal", "Notifications"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1228,7 +1409,7 @@
                       "type": "null"
                     },
                     {
-                      "$ref": "#/components/schemas/import(\"/Users/gerberasmacmini/developer/sparcs/otl/otlplus-server-timetable-items/apps/server/src/modules/notification/domain/notification\").Notification"
+                      "$ref": "#/components/schemas/import(\"/home/mbp16/IdeaProjects/otlplus-server/apps/server/src/modules/notification/domain/notification\").Notification"
                     }
                   ]
                 }
@@ -1251,6 +1432,7 @@
     "/api/users/{id}/planners": {
       "get": {
         "summary": "PlannersController.getPlanners",
+        "tags": ["V1 전체", "Planners"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1287,6 +1469,7 @@
       },
       "post": {
         "summary": "PlannersController.postPlanner",
+        "tags": ["V1 전체", "Planners"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1324,6 +1507,7 @@
     "/api/users/{id}/planners/{plannerId}": {
       "patch": {
         "summary": "PlannersController.updatePlanner",
+        "tags": ["V1 전체", "Planners"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1359,6 +1543,7 @@
       },
       "delete": {
         "summary": "PlannersController.deletePlanner",
+        "tags": ["V1 전체", "Planners"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1371,9 +1556,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "message"
-                  ]
+                  "required": ["message"]
                 }
               }
             }
@@ -1394,6 +1577,7 @@
     "/api/users/{id}/planners/{plannerId}/add-arbitrary-item": {
       "post": {
         "summary": "PlannersController.addArbitraryItem",
+        "tags": ["V1 전체", "Planners"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1439,6 +1623,7 @@
     "/api/users/{id}/planners/{plannerId}/remove-item": {
       "post": {
         "summary": "PlannersController.removePlanner",
+        "tags": ["V1 전체", "Planners"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1476,6 +1661,7 @@
     "/api/users/{id}/planners/{plannerId}/add-future-item": {
       "post": {
         "summary": "PlannersController.addFutureItem",
+        "tags": ["V1 전체", "Planners"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1521,6 +1707,7 @@
     "/api/users/{id}/planners/{plannerId}/reorder": {
       "post": {
         "summary": "PlannersController.reorderPlanner",
+        "tags": ["V1 전체", "Planners"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1558,6 +1745,7 @@
     "/api/users/{id}/planners/{plannerId}/update-item": {
       "post": {
         "summary": "PlannersController.updatePlannerItem",
+        "tags": ["V1 전체", "Planners"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1613,6 +1801,7 @@
     "/api/rates": {
       "post": {
         "summary": "RatesController.createRates",
+        "tags": ["V1 전체", "Reviews"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1640,6 +1829,7 @@
     "/api/reviews": {
       "get": {
         "summary": "ReviewsController.getReviews",
+        "tags": ["V1 전체", "Reviews"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1676,6 +1866,7 @@
       },
       "post": {
         "summary": "ReviewsController.createReviews",
+        "tags": ["V1 전체", "Reviews"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1703,6 +1894,7 @@
     "/api/reviews/{reviewId}": {
       "get": {
         "summary": "ReviewsController.getReviewInstance",
+        "tags": ["V1 전체", "Reviews"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1729,6 +1921,7 @@
       },
       "patch": {
         "summary": "ReviewsController.updateReviewInstance",
+        "tags": ["V1 전체", "Reviews"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1766,6 +1959,7 @@
     "/api/reviews/{reviewId}/like": {
       "post": {
         "summary": "ReviewsController.likeReviewInstance",
+        "tags": ["V1 전체", "Reviews"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1791,6 +1985,7 @@
       },
       "delete": {
         "summary": "ReviewsController.unlikeReview",
+        "tags": ["V1 전체", "Reviews"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1818,6 +2013,7 @@
     "/api/v2/schedules": {
       "get": {
         "summary": "SchedulesController.getSchedules",
+        "tags": ["V2 전체", "Academic"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1836,6 +2032,7 @@
     "/api/semesters": {
       "get": {
         "summary": "SemestersController.getSemesters",
+        "tags": ["V1 전체", "Academic"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1867,6 +2064,7 @@
     "/api/semesters/current": {
       "get": {
         "summary": "SemestersController.getCurrentSemester",
+        "tags": ["V1 전체", "Academic"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1885,6 +2083,7 @@
     "/session/department-options": {
       "get": {
         "summary": "SessionController.departmentOptions",
+        "tags": ["V1 전체", "Authentication"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1908,6 +2107,7 @@
     "/session/favorite-departments": {
       "post": {
         "summary": "SessionController.favoriteDepartments",
+        "tags": ["V1 전체", "Authentication"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1935,6 +2135,7 @@
     "/api/share/timetable/image": {
       "get": {
         "summary": "ShareController.getTimetableImage",
+        "tags": ["V1 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1962,6 +2163,7 @@
     "/api/share/timetable/ical": {
       "get": {
         "summary": "ShareController.getTimetableIcal",
+        "tags": ["V1 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1989,6 +2191,7 @@
     "/api/status": {
       "get": {
         "summary": "StatusController.getStatus",
+        "tags": ["Internal", "Operations"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2007,6 +2210,7 @@
     "/api/sync/defaultSemester": {
       "get": {
         "summary": "SyncController.getDefaultSemester",
+        "tags": ["Internal", "Operations"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2024,6 +2228,7 @@
     "/api/sync/scholarDB": {
       "post": {
         "summary": "SyncController.syncScholarDB",
+        "tags": ["Internal", "Operations"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2051,6 +2256,7 @@
     "/api/sync/examtime": {
       "post": {
         "summary": "SyncController.syncExamtime",
+        "tags": ["Internal", "Operations"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2078,6 +2284,7 @@
     "/api/sync/classtime": {
       "post": {
         "summary": "SyncController.syncClasstime",
+        "tags": ["Internal", "Operations"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2105,6 +2312,7 @@
     "/api/sync/takenLecture": {
       "post": {
         "summary": "SyncController.syncTakenLecture",
+        "tags": ["Internal", "Operations"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2132,6 +2340,7 @@
     "/api/users/{userId}/timetables": {
       "get": {
         "summary": "TimetablesController.getTimetables",
+        "tags": ["V1 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2168,6 +2377,7 @@
       },
       "post": {
         "summary": "TimetablesController.createTimetable",
+        "tags": ["V1 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2195,6 +2405,7 @@
     "/api/users/{userId}/timetables/{timetableId}": {
       "get": {
         "summary": "TimetablesController.getTimeTable",
+        "tags": ["V1 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2228,6 +2439,7 @@
       },
       "delete": {
         "summary": "TimetablesController.deleteTimetable",
+        "tags": ["V1 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2266,6 +2478,7 @@
     "/api/users/{userId}/timetables/{timetableId}/add-lecture": {
       "post": {
         "summary": "TimetablesController.addLectureToTimetable",
+        "tags": ["V1 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2303,6 +2516,7 @@
     "/api/users/{userId}/timetables/{timetableId}/remove-lecture": {
       "post": {
         "summary": "TimetablesController.removeLectureFromTimetable",
+        "tags": ["V1 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2340,6 +2554,7 @@
     "/api/users/{userId}/timetables/{timetableId}/custom-blocks": {
       "get": {
         "summary": "TimetablesController.getCustomblocks",
+        "tags": ["V1 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2365,6 +2580,7 @@
       },
       "post": {
         "summary": "TimetablesController.addCustomblock",
+        "tags": ["V1 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2402,6 +2618,7 @@
     "/api/users/{userId}/timetables/{timetableId}/custom-blocks/{customblockId}": {
       "patch": {
         "summary": "TimetablesController.updateCustomblock",
+        "tags": ["V1 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2445,6 +2662,7 @@
       },
       "delete": {
         "summary": "TimetablesController.removeCustomblock",
+        "tags": ["V1 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2480,6 +2698,7 @@
     "/api/users/{userId}/timetables/{timetableId}/reorder": {
       "post": {
         "summary": "TimetablesController.reorderTimetable",
+        "tags": ["V1 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2525,6 +2744,7 @@
     "/api/tracks": {
       "get": {
         "summary": "TracksController.getTracks",
+        "tags": ["V1 전체", "Academic"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2552,11 +2772,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "general",
-                    "major",
-                    "additional"
-                  ]
+                  "required": ["general", "major", "additional"]
                 }
               }
             }
@@ -2568,6 +2784,7 @@
     "/api/users/{userId}/taken-courses": {
       "get": {
         "summary": "UserController.getUserTakenCourses",
+        "tags": ["V1 전체", "Account"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2606,6 +2823,7 @@
     "/api/users/{userId}/liked-reviews": {
       "get": {
         "summary": "UserController.getUserLikedReviews",
+        "tags": ["V1 전체", "Account"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2644,6 +2862,7 @@
     "/api/users/{userId}/wishlist": {
       "get": {
         "summary": "WishlistController.getWishlist",
+        "tags": ["V1 전체", "Planners"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2671,6 +2890,7 @@
     "/api/users/{userId}/wishlist/add-lecture": {
       "post": {
         "summary": "WishlistController.addLecture",
+        "tags": ["V1 전체", "Planners"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2708,6 +2928,7 @@
     "/api/users/{userId}/wishlist/remove-lecture": {
       "post": {
         "summary": "WishlistController.removeLecture",
+        "tags": ["V1 전체", "Planners"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2745,6 +2966,7 @@
     "/api/v2/courses": {
       "get": {
         "summary": "CourseControllerV2.getCourses",
+        "tags": ["V2 전체", "Courses"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2773,10 +2995,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
+              "enum": ["en", "ko"]
             },
             "description": "en/ko (기본: ko). 언어 헤더 파라미터"
           }
@@ -2786,6 +3005,7 @@
     "/api/v2/courses/{courseId}": {
       "get": {
         "summary": "CourseControllerV2.getCourseById",
+        "tags": ["V2 전체", "Courses"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2814,10 +3034,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
+              "enum": ["en", "ko"]
             },
             "description": "en/ko (기본: ko). 언어 헤더 파라미터"
           }
@@ -2827,6 +3044,7 @@
     "/api/v2/department-options": {
       "get": {
         "summary": "DepartmentsControllerV2.getDepartmentOptions",
+        "tags": ["V2 전체", "Academic"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2847,10 +3065,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
+              "enum": ["en", "ko"]
             },
             "description": "en/ko (기본: ko). 언어 헤더 파라미터"
           }
@@ -2860,6 +3075,7 @@
     "/api/v2/lectures": {
       "get": {
         "summary": "LecturesControllerV2.getLectures",
+        "tags": ["V2 전체", "Lectures"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2888,10 +3104,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
+              "enum": ["en", "ko"]
             },
             "description": "en/ko (기본: ko). 언어 헤더 파라미터"
           }
@@ -2901,6 +3114,7 @@
     "/api/v2/reviews": {
       "get": {
         "summary": "ReviewsControllerV2.getReviews",
+        "tags": ["V2 전체", "Reviews"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2936,10 +3150,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
+              "enum": ["en", "ko"]
             },
             "description": "en/ko (기본: ko). 언어 헤더 파라미터"
           }
@@ -2947,6 +3158,7 @@
       },
       "post": {
         "summary": "ReviewsControllerV2.createReviewV2",
+        "tags": ["V2 전체", "Reviews"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2974,6 +3186,7 @@
     "/api/v2/reviews/{reviewId}": {
       "put": {
         "summary": "ReviewsControllerV2.updateReviewV2",
+        "tags": ["V2 전체", "Reviews"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3011,6 +3224,7 @@
     "/api/v2/reviews/{reviewId}/liked": {
       "patch": {
         "summary": "ReviewsControllerV2.patchReviewLike",
+        "tags": ["V2 전체", "Reviews"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3048,6 +3262,7 @@
     "/api/v2/semesters": {
       "get": {
         "summary": "SemestersControllerV2.getSemesters",
+        "tags": ["V2 전체", "Academic"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3066,6 +3281,7 @@
     "/api/v2/semesters/current": {
       "get": {
         "summary": "SemestersControllerV2.getCurrentSemester",
+        "tags": ["V2 전체", "Academic"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3084,6 +3300,7 @@
     "/api/v2/timetables": {
       "get": {
         "summary": "TimetablesControllerV2.getTimetables",
+        "tags": ["V2 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3109,6 +3326,7 @@
       },
       "post": {
         "summary": "TimetablesControllerV2.createTimetable",
+        "tags": ["V2 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3128,10 +3346,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
+              "enum": ["en", "ko"]
             },
             "description": "en/ko (기본: ko). 언어 헤더 파라미터"
           }
@@ -3149,6 +3364,7 @@
       },
       "delete": {
         "summary": "TimetablesControllerV2.deleteTimetable",
+        "tags": ["V2 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3174,6 +3390,7 @@
       },
       "patch": {
         "summary": "TimetablesControllerV2.updateTimetable",
+        "tags": ["V2 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3201,6 +3418,7 @@
     "/api/v2/timetables/my-timetable": {
       "get": {
         "summary": "TimetablesControllerV2.getMyTimetable",
+        "tags": ["V2 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3228,10 +3446,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
+              "enum": ["en", "ko"]
             },
             "description": "en/ko (기본: ko). 언어 헤더 파라미터"
           }
@@ -3241,6 +3456,7 @@
     "/api/v2/timetables/by-semester": {
       "get": {
         "summary": "TimetablesControllerV2.getTimetablesBySemester",
+        "tags": ["V2 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3268,6 +3484,7 @@
     "/api/v2/timetables/home": {
       "get": {
         "summary": "TimetablesControllerV2.getHomeTimetable",
+        "tags": ["V2 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3295,10 +3512,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
+              "enum": ["en", "ko"]
             },
             "description": "en/ko (기본: ko). 언어 헤더 파라미터"
           }
@@ -3306,6 +3520,7 @@
       },
       "patch": {
         "summary": "TimetablesControllerV2.setHomeTimetable",
+        "tags": ["V2 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3330,9 +3545,104 @@
         }
       }
     },
+    "/api/v2/timetables/shared": {
+      "get": {
+        "summary": "TimetablesControllerV2.getSharedTimetable",
+        "tags": ["V2 전체", "Social"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ITimetableV2.SharedTimetableResDto"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ITimetableV2.HomeTimetableReqDto"
+            }
+          },
+          {
+            "name": "accept-language",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["en", "ko"]
+            },
+            "description": "en/ko (기본: ko). 언어 헤더 파라미터"
+          }
+        ]
+      },
+      "patch": {
+        "summary": "TimetablesControllerV2.setSharedTimetable",
+        "tags": ["V2 전체", "Timetables"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ITimetableV2.TimetableSelectionResDto"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "accept-language",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["en", "ko"]
+            },
+            "description": "en/ko (기본: ko). 언어 헤더 파라미터"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ITimetableV2.SetSharedTimetableReqDto"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/timetables/shared/semesters": {
+      "get": {
+        "summary": "TimetablesControllerV2.getSharedTimetableSemesters",
+        "tags": ["V2 전체", "Social"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ITimetableV2.SharedTimetableSemestersResDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/timetables/{timetableId}": {
       "get": {
         "summary": "TimetablesControllerV2.getTimetable",
+        "tags": ["V2 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3360,10 +3670,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
+              "enum": ["en", "ko"]
             },
             "description": "en/ko (기본: ko). 언어 헤더 파라미터"
           }
@@ -3371,6 +3678,7 @@
       },
       "patch": {
         "summary": "TimetablesControllerV2.updateTimetableLecture",
+        "tags": ["V2 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3406,8 +3714,45 @@
       }
     },
     "/api/v2/timetables/{timetableId}/items": {
+      "get": {
+        "summary": "TimetablesControllerV2.getTimetableItems",
+        "tags": ["V2 전체", "Timetables"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ITimetableV2.TimetableDetailResDto"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "timetableId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "accept-language",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["en", "ko"]
+            },
+            "description": "en/ko (기본: ko). 언어 헤더 파라미터"
+          }
+        ]
+      },
       "patch": {
         "summary": "TimetablesControllerV2.updateTimetableItems",
+        "tags": ["V2 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3442,10 +3787,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
+              "enum": ["en", "ko"]
             },
             "description": "en/ko (기본: ko). 언어 헤더 파라미터"
           }
@@ -3467,49 +3809,12 @@
             }
           }
         }
-      },
-      "get": {
-        "summary": "TimetablesControllerV2.getTimetableItems",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ITimetableV2.TimetableDetailResDto"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "timetableId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "accept-language",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
-            },
-            "description": "en/ko (기본: ko). 언어 헤더 파라미터"
-          }
-        ]
       }
     },
     "/api/v2/timetables/{timetableId}/custom-blocks": {
       "get": {
         "summary": "TimetablesControllerV2.getCustomblocks",
+        "tags": ["V2 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3535,6 +3840,7 @@
       },
       "post": {
         "summary": "TimetablesControllerV2.addCustomblock",
+        "tags": ["V2 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3572,6 +3878,7 @@
     "/api/v2/timetables/{timetableId}/custom-blocks/{customblockId}": {
       "patch": {
         "summary": "TimetablesControllerV2.updateCustomblock",
+        "tags": ["V2 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3615,6 +3922,7 @@
       },
       "delete": {
         "summary": "TimetablesControllerV2.removeCustomblock",
+        "tags": ["V2 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3650,6 +3958,7 @@
     "/api/v2/users/writable-review": {
       "get": {
         "summary": "UserControllerV2.getUserTakenCourses",
+        "tags": ["V2 전체", "Reviews"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3676,10 +3985,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
+              "enum": ["en", "ko"]
             },
             "description": "en/ko (기본: ko). 언어 헤더 파라미터"
           }
@@ -3689,6 +3995,7 @@
     "/api/v2/users/written-reviews": {
       "get": {
         "summary": "UserControllerV2.getUserWrittenReviews",
+        "tags": ["V2 전체", "Reviews"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3708,10 +4015,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
+              "enum": ["en", "ko"]
             },
             "description": "en/ko (기본: ko). 언어 헤더 파라미터"
           }
@@ -3721,6 +4025,7 @@
     "/api/v2/users/info": {
       "get": {
         "summary": "UserControllerV2.getUserInfo",
+        "tags": ["V2 전체", "Account"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3745,6 +4050,7 @@
     "/api/v2/users/{userId}/interested-departments": {
       "put": {
         "summary": "UserControllerV2.updateInterestedDepartments",
+        "tags": ["V2 전체", "Account"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3782,6 +4088,7 @@
     "/api/v2/users/{userId}/lectures": {
       "get": {
         "summary": "UserControllerV2.getUserLectures",
+        "tags": ["V2 전체", "Account"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3809,10 +4116,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
+              "enum": ["en", "ko"]
             },
             "description": "en/ko (기본: ko). 언어 헤더 파라미터"
           }
@@ -3822,6 +4126,7 @@
     "/api/v2/users/{userId}/wishlist": {
       "get": {
         "summary": "UserControllerV2.getWishlist",
+        "tags": ["V2 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3857,10 +4162,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
+              "enum": ["en", "ko"]
             },
             "description": "en/ko (기본: ko). 언어 헤더 파라미터"
           }
@@ -3868,6 +4170,7 @@
       },
       "patch": {
         "summary": "UserControllerV2.updateWishlist",
+        "tags": ["V2 전체", "Timetables"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3905,6 +4208,7 @@
     "/api/v2/users/{userId}/reviews/liked": {
       "get": {
         "summary": "UserControllerV2.getUserLikedReviews",
+        "tags": ["V2 전체", "Reviews"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3920,9 +4224,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "reviews"
-                  ]
+                  "required": ["reviews"]
                 }
               }
             }
@@ -3943,184 +4245,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
+              "enum": ["en", "ko"]
             },
             "description": "en/ko (기본: ko). 언어 헤더 파라미터"
-          }
-        ]
-      }
-    },
-    "/api/v2/timetables/shared": {
-      "get": {
-        "summary": "TimetablesControllerV2.getSharedTimetable",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ITimetableV2.SharedTimetableResDto"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "query",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/ITimetableV2.HomeTimetableReqDto"
-            }
-          },
-          {
-            "name": "accept-language",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
-            },
-            "description": "en/ko (기본: ko). 언어 헤더 파라미터"
-          }
-        ]
-      },
-      "patch": {
-        "summary": "TimetablesControllerV2.setSharedTimetable",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ITimetableV2.TimetableSelectionResDto"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "accept-language",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
-            },
-            "description": "en/ko (기본: ko). 언어 헤더 파라미터"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ITimetableV2.SetSharedTimetableReqDto"
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v2/friends/{friendId}/timetables/shared": {
-      "get": {
-        "summary": "FriendsController.getSharedTimetable",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ITimetableV2.SharedTimetableResDto"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "friendId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "query",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/ITimetableV2.MyTimetableReqDto"
-            }
-          },
-          {
-            "name": "accept-language",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "en",
-                "ko"
-              ]
-            },
-            "description": "en/ko (기본: ko). 언어 헤더 파라미터"
-          }
-        ]
-      }
-    },
-    "/api/v2/timetables/shared/semesters": {
-      "get": {
-        "summary": "TimetablesControllerV2.getSharedTimetableSemesters",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ITimetableV2.SharedTimetableSemestersResDto"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v2/friends/{friendId}/timetables/shared/semesters": {
-      "get": {
-        "summary": "FriendsController.getSharedTimetableSemesters",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ITimetableV2.SharedTimetableSemestersResDto"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "friendId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
           }
         ]
       }
@@ -4169,21 +4296,12 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "agreementId",
-          "agreementType",
-          "agreementStatus",
-          "modal"
-        ],
+        "required": ["agreementId", "agreementType", "agreementStatus", "modal"],
         "additionalProperties": false
       },
       "AgreementType": {
         "type": "string",
-        "enum": [
-          "INFO",
-          "MARKETING",
-          "NIGHT_MARKETING"
-        ]
+        "enum": ["INFO", "MARKETING", "NIGHT_MARKETING"]
       },
       "IAgreement.AgreementAllowDto": {
         "type": "object",
@@ -4196,17 +4314,10 @@
             "$ref": "#/components/schemas/AgreementType",
             "minLength": 1,
             "type": "string",
-            "enum": [
-              "INFO",
-              "MARKETING",
-              "NIGHT_MARKETING"
-            ]
+            "enum": ["INFO", "MARKETING", "NIGHT_MARKETING"]
           }
         },
-        "required": [
-          "allow",
-          "agreementType"
-        ],
+        "required": ["allow", "agreementType"],
         "additionalProperties": false
       },
       "IAgreement.AgreementToggleDto": {
@@ -4216,21 +4327,14 @@
             "$ref": "#/components/schemas/AgreementType",
             "minLength": 1,
             "type": "string",
-            "enum": [
-              "INFO",
-              "MARKETING",
-              "NIGHT_MARKETING"
-            ]
+            "enum": ["INFO", "MARKETING", "NIGHT_MARKETING"]
           },
           "modal": {
             "type": "string",
             "minLength": 1
           }
         },
-        "required": [
-          "agreementType",
-          "modal"
-        ],
+        "required": ["agreementType", "modal"],
         "additionalProperties": false
       },
       "ICourse.Basic": {
@@ -4313,12 +4417,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "name",
-          "name_en",
-          "code"
-        ],
+        "required": ["id", "name", "name_en", "code"],
         "additionalProperties": false
       },
       "ICourse.Detail": {
@@ -4441,12 +4540,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "name",
-          "name_en",
-          "professor_id",
-          "review_total_weight"
-        ],
+        "required": ["name", "name_en", "professor_id", "review_total_weight"],
         "additionalProperties": false
       },
       "ICourse.DetailWithIsRead": {
@@ -4567,12 +4661,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "id",
-          "latest_read_datetime",
-          "course_id",
-          "user_profile_id"
-        ],
+        "required": ["id", "latest_read_datetime", "course_id", "user_profile_id"],
         "additionalProperties": false
       },
       "ICourse.FeedBasic": {
@@ -4748,9 +4837,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "keyword"
-        ],
+        "required": ["keyword"],
         "additionalProperties": false
       },
       "ICourse.Query": {
@@ -4856,11 +4943,7 @@
             "minimum": 1
           }
         },
-        "required": [
-          "day",
-          "begin",
-          "end"
-        ],
+        "required": ["day", "begin", "end"],
         "additionalProperties": false
       },
       "ICustomblock.Basic": {
@@ -4891,15 +4974,7 @@
             }
           }
         },
-        "required": [
-          "id",
-          "block_name",
-          "place",
-          "day",
-          "begin",
-          "end",
-          "times"
-        ],
+        "required": ["id", "block_name", "place", "day", "begin", "end", "times"],
         "additionalProperties": false
       },
       "ICustomblock.CreateDto": {
@@ -4938,10 +5013,7 @@
             "minItems": 1
           }
         },
-        "required": [
-          "block_name",
-          "place"
-        ],
+        "required": ["block_name", "place"],
         "additionalProperties": false
       },
       "ICustomblock.CreateResponse": {
@@ -4951,9 +5023,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "additionalProperties": false
       },
       "ICustomblock.ListResponse": {
@@ -4966,9 +5036,7 @@
             }
           }
         },
-        "required": [
-          "custom_blocks"
-        ],
+        "required": ["custom_blocks"],
         "additionalProperties": false
       },
       "ICustomblock.UpdateDto": {
@@ -5012,9 +5080,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "additionalProperties": false
       },
       "IDevice.RegisterDeviceDto": {
@@ -5026,11 +5092,7 @@
           },
           "deviceType": {
             "type": "string",
-            "enum": [
-              "ANDROID",
-              "IOS",
-              "WEB"
-            ]
+            "enum": ["ANDROID", "IOS", "WEB"]
           },
           "deviceOsVersion": {
             "type": "string"
@@ -5043,10 +5105,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "deviceToken",
-          "isActive"
-        ],
+        "required": ["deviceToken", "isActive"],
         "additionalProperties": false
       },
       "IDevice.UnregisterDeviceDto": {
@@ -5057,9 +5116,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "deviceToken"
-        ],
+        "required": ["deviceToken"],
         "additionalProperties": false
       },
       "IDevice.DeviceActivateDto": {
@@ -5074,10 +5131,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "deviceToken",
-          "isActive"
-        ],
+        "required": ["deviceToken", "isActive"],
         "additionalProperties": false
       },
       "IDevice.UpdateDeviceDto": {
@@ -5099,10 +5153,7 @@
           }
         },
         "additionalProperties": false,
-        "required": [
-          "deviceToken",
-          "isActive"
-        ]
+        "required": ["deviceToken", "isActive"]
       },
       "IDevice.Response.DeviceResponseDto": {
         "type": "object",
@@ -5151,9 +5202,7 @@
             ]
           }
         },
-        "required": [
-          "deviceToken"
-        ],
+        "required": ["deviceToken"],
         "additionalProperties": false
       },
       "IDevice.Response.UserDeviceResponseDto": {
@@ -5206,10 +5255,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "deviceToken",
-          "userId"
-        ],
+        "required": ["deviceToken", "userId"],
         "additionalProperties": false
       },
       "IFeed.Basic": {
@@ -5226,11 +5272,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "type",
-          "date",
-          "priority"
-        ],
+        "required": ["type", "date", "priority"],
         "additionalProperties": false
       },
       "IFeed.FamousHumanityReview": {
@@ -5253,12 +5295,7 @@
             }
           }
         },
-        "required": [
-          "date",
-          "priority",
-          "reviews",
-          "type"
-        ],
+        "required": ["date", "priority", "reviews", "type"],
         "additionalProperties": false
       },
       "IReview.Basic": {
@@ -5274,9 +5311,7 @@
                 "type": "number"
               }
             },
-            "required": [
-              "id"
-            ],
+            "required": ["id"],
             "additionalProperties": false
           },
           "lecture": {
@@ -5468,13 +5503,7 @@
             "$ref": "#/components/schemas/IDepartment.Basic"
           }
         },
-        "required": [
-          "date",
-          "department",
-          "priority",
-          "reviews",
-          "type"
-        ],
+        "required": ["date", "department", "priority", "reviews", "type"],
         "additionalProperties": false
       },
       "IFeed.ReviewWrite": {
@@ -5494,12 +5523,7 @@
             "$ref": "#/components/schemas/ILecture.Basic"
           }
         },
-        "required": [
-          "date",
-          "lecture",
-          "priority",
-          "type"
-        ],
+        "required": ["date", "lecture", "priority", "type"],
         "additionalProperties": false
       },
       "IFeed.RelatedCourse": {
@@ -5519,12 +5543,7 @@
             "$ref": "#/components/schemas/ICourse.FeedRelated"
           }
         },
-        "required": [
-          "course",
-          "date",
-          "priority",
-          "type"
-        ],
+        "required": ["course", "date", "priority", "type"],
         "additionalProperties": false
       },
       "IFeed.RankedReview": {
@@ -5547,12 +5566,7 @@
             }
           }
         },
-        "required": [
-          "date",
-          "priority",
-          "reviews",
-          "type"
-        ],
+        "required": ["date", "priority", "reviews", "type"],
         "additionalProperties": false
       },
       "IFeed.Details": {
@@ -5585,9 +5599,7 @@
             "pattern": "\\d{4}-[01]\\d-[0-3]\\dT[0-2]\\d:[0-5]\\d:[0-5]\\d.\\d+Z?"
           }
         },
-        "required": [
-          "date"
-        ],
+        "required": ["date"],
         "additionalProperties": false
       },
       "ILecture.Classtime": {
@@ -5653,13 +5665,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "day",
-          "str",
-          "str_en",
-          "begin",
-          "end"
-        ],
+        "required": ["day", "str", "str_en", "begin", "end"],
         "additionalProperties": false
       },
       "ILecture.Raw": {
@@ -5972,9 +5978,7 @@
                 "type": "number"
               }
             },
-            "required": [
-              "id"
-            ],
+            "required": ["id"],
             "additionalProperties": false
           },
           "department": {
@@ -5984,9 +5988,7 @@
                 "type": "number"
               }
             },
-            "required": [
-              "id"
-            ],
+            "required": ["id"],
             "additionalProperties": false
           },
           "class_no": {
@@ -6512,11 +6514,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "year",
-          "semester",
-          "keyword"
-        ],
+        "required": ["year", "semester", "keyword"],
         "additionalProperties": false
       },
       "INotice.Basic": {
@@ -6537,12 +6535,7 @@
             "format": "date-time"
           }
         },
-        "required": [
-          "title",
-          "content",
-          "start_time",
-          "end_time"
-        ],
+        "required": ["title", "content", "start_time", "end_time"],
         "additionalProperties": false
       },
       "INotification.ReadDto": {
@@ -6553,9 +6546,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "requestUUID"
-        ],
+        "required": ["requestUUID"],
         "additionalProperties": false
       },
       "INotification.ActiveDto": {
@@ -6570,10 +6561,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "active",
-          "notificationType"
-        ],
+        "required": ["active", "notificationType"],
         "additionalProperties": false
       },
       "INotification.CreateDto": {
@@ -6591,18 +6579,10 @@
             "$ref": "#/components/schemas/AgreementType",
             "minLength": 1,
             "type": "string",
-            "enum": [
-              "INFO",
-              "MARKETING",
-              "NIGHT_MARKETING"
-            ]
+            "enum": ["INFO", "MARKETING", "NIGHT_MARKETING"]
           }
         },
-        "required": [
-          "name",
-          "description",
-          "agreementType"
-        ],
+        "required": ["name", "description", "agreementType"],
         "additionalProperties": false
       },
       "INotification.UpdateDto": {
@@ -6624,19 +6604,10 @@
             "$ref": "#/components/schemas/AgreementType",
             "minLength": 1,
             "type": "string",
-            "enum": [
-              "INFO",
-              "MARKETING",
-              "NIGHT_MARKETING"
-            ]
+            "enum": ["INFO", "MARKETING", "NIGHT_MARKETING"]
           }
         },
-        "required": [
-          "id",
-          "name",
-          "description",
-          "agreementType"
-        ],
+        "required": ["id", "name", "description", "agreementType"],
         "additionalProperties": false
       },
       "INotification.DeleteDto": {
@@ -6647,9 +6618,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "additionalProperties": false
       },
       "IPlanner.ITrack.Additional": {
@@ -6684,25 +6653,12 @@
             "type": "number"
           }
         },
-        "required": [
-          "id",
-          "start_year",
-          "end_year",
-          "type",
-          "department",
-          "major_required",
-          "major_elective"
-        ],
+        "required": ["id", "start_year", "end_year", "type", "department", "major_required", "major_elective"],
         "additionalProperties": false
       },
       "AdditionalTrackType": {
         "type": "string",
-        "enum": [
-          "DOUBLE",
-          "MINOR",
-          "ADVANCED",
-          "INTERDISCIPLINARY"
-        ]
+        "enum": ["DOUBLE", "MINOR", "ADVANCED", "INTERDISCIPLINARY"]
       },
       "IPlanner.ITrack.General": {
         "type": "object",
@@ -6817,20 +6773,12 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "item_type",
-          "is_excluded"
-        ],
+        "required": ["id", "item_type", "is_excluded"],
         "additionalProperties": false
       },
       "PlannerItemType": {
         "type": "string",
-        "enum": [
-          "TAKEN",
-          "FUTURE",
-          "ARBITRARY"
-        ]
+        "enum": ["TAKEN", "FUTURE", "ARBITRARY"]
       },
       "IPlanner.IItem.Future": {
         "type": "object",
@@ -6855,14 +6803,7 @@
             "$ref": "#/components/schemas/ICourse.Basic"
           }
         },
-        "required": [
-          "course",
-          "id",
-          "is_excluded",
-          "item_type",
-          "semester",
-          "year"
-        ],
+        "required": ["course", "id", "is_excluded", "item_type", "semester", "year"],
         "additionalProperties": false
       },
       "IPlanner.IItem.Taken": {
@@ -6885,13 +6826,7 @@
             "$ref": "#/components/schemas/ICourse.Basic"
           }
         },
-        "required": [
-          "course",
-          "id",
-          "is_excluded",
-          "item_type",
-          "lecture"
-        ],
+        "required": ["course", "id", "is_excluded", "item_type", "lecture"],
         "additionalProperties": false
       },
       "IPlanner.IItem.Arbitrary": {
@@ -7090,17 +7025,10 @@
           },
           "item_type": {
             "type": "string",
-            "enum": [
-              "TAKEN",
-              "FUTURE",
-              "ARBITRARY"
-            ]
+            "enum": ["TAKEN", "FUTURE", "ARBITRARY"]
           }
         },
-        "required": [
-          "item",
-          "item_type"
-        ],
+        "required": ["item", "item_type"],
         "additionalProperties": false
       },
       "IPlanner.ReorderBodyDto": {
@@ -7110,9 +7038,7 @@
             "type": "integer"
           }
         },
-        "required": [
-          "arrange_order"
-        ],
+        "required": ["arrange_order"],
         "additionalProperties": false
       },
       "IPlanner.UpdateItemBodyDto": {
@@ -7123,11 +7049,7 @@
           },
           "item_type": {
             "$ref": "#/components/schemas/PlannerItemType",
-            "enum": [
-              "TAKEN",
-              "FUTURE",
-              "ARBITRARY"
-            ],
+            "enum": ["TAKEN", "FUTURE", "ARBITRARY"],
             "type": "string"
           },
           "semester": {
@@ -7137,10 +7059,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "item",
-          "item_type"
-        ],
+        "required": ["item", "item_type"],
         "additionalProperties": false
       },
       "IPlanner.FuturePlannerItemDto": {
@@ -7154,19 +7073,10 @@
           },
           "semester": {
             "type": "number",
-            "enum": [
-              1,
-              2,
-              3,
-              4
-            ]
+            "enum": [1, 2, 3, 4]
           }
         },
-        "required": [
-          "course",
-          "year",
-          "semester"
-        ],
+        "required": ["course", "year", "semester"],
         "additionalProperties": false
       },
       "IPlanner.AddArbitraryItemDto": {
@@ -7177,12 +7087,7 @@
           },
           "semester": {
             "type": "number",
-            "enum": [
-              1,
-              2,
-              3,
-              4
-            ]
+            "enum": [1, 2, 3, 4]
           },
           "department": {
             "type": "integer"
@@ -7200,15 +7105,7 @@
             "type": "integer"
           }
         },
-        "required": [
-          "year",
-          "semester",
-          "department",
-          "type",
-          "type_en",
-          "credit",
-          "credit_au"
-        ],
+        "required": ["year", "semester", "department", "type", "type_en", "credit", "credit_au"],
         "additionalProperties": false
       },
       "IPlanner.UpdateBodyDto": {
@@ -7236,13 +7133,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "start_year",
-          "end_year",
-          "general_track",
-          "major_track",
-          "additional_tracks"
-        ],
+        "required": ["start_year", "end_year", "general_track", "major_track", "additional_tracks"],
         "additionalProperties": false
       },
       "IPlanner.Response": {
@@ -7333,12 +7224,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "id",
-          "start_year",
-          "end_year",
-          "arrange_order"
-        ],
+        "required": ["id", "start_year", "end_year", "arrange_order"],
         "additionalProperties": false
       },
       "IRate.Basic": {
@@ -7368,13 +7254,7 @@
             ]
           }
         },
-        "required": [
-          "id",
-          "user_id",
-          "score",
-          "version",
-          "created_datetime"
-        ],
+        "required": ["id", "user_id", "score", "version", "created_datetime"],
         "additionalProperties": false
       },
       "IRate.CreateDto": {
@@ -7386,9 +7266,7 @@
             "maximum": 5
           }
         },
-        "required": [
-          "score"
-        ],
+        "required": ["score"],
         "additionalProperties": false
       },
       "IReview.WithLiked": {
@@ -7404,9 +7282,7 @@
                 "type": "number"
               }
             },
-            "required": [
-              "id"
-            ],
+            "required": ["id"],
             "additionalProperties": false
           },
           "lecture": {
@@ -7527,12 +7403,7 @@
             ]
           }
         },
-        "required": [
-          "id",
-          "review_id",
-          "userprofile_id",
-          "created_datetime"
-        ],
+        "required": ["id", "review_id", "userprofile_id", "created_datetime"],
         "additionalProperties": false
       },
       "IReview.LectureReviewsQueryDto": {
@@ -7613,13 +7484,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "content",
-          "lecture",
-          "grade",
-          "load",
-          "speech"
-        ],
+        "required": ["content", "lecture", "grade", "load", "speech"],
         "additionalProperties": false
       },
       "IReview.UpdateDto": {
@@ -7648,12 +7513,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "content",
-          "grade",
-          "load",
-          "speech"
-        ],
+        "required": ["content", "grade", "load", "speech"],
         "additionalProperties": false
       },
       "ISchedules.Basic": {
@@ -7674,12 +7534,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "year",
-          "from",
-          "to",
-          "name"
-        ],
+        "required": ["year", "from", "to", "name"],
         "additionalProperties": false
       },
       "ISchedules.SchedulesResponse": {
@@ -7692,9 +7547,7 @@
             }
           }
         },
-        "required": [
-          "schedules"
-        ],
+        "required": ["schedules"],
         "additionalProperties": false
       },
       "ISemester.QueryDto": {
@@ -7829,9 +7682,7 @@
             }
           }
         },
-        "required": [
-          "semesters"
-        ],
+        "required": ["semesters"],
         "additionalProperties": false
       },
       "ISession.FavoriteDepartmentsDto": {
@@ -7844,9 +7695,7 @@
             }
           }
         },
-        "required": [
-          "fav_department"
-        ],
+        "required": ["fav_department"],
         "additionalProperties": false
       },
       "IShare.RoundedRectangleOptions": {
@@ -7874,15 +7723,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "ctx",
-          "x",
-          "y",
-          "width",
-          "height",
-          "radius",
-          "color"
-        ],
+        "required": ["ctx", "x", "y", "width", "height", "radius", "color"],
         "additionalProperties": false
       },
       "CanvasRenderingContext2D": {
@@ -7890,13 +7731,7 @@
         "properties": {
           "patternQuality": {
             "type": "string",
-            "enum": [
-              "fast",
-              "good",
-              "best",
-              "nearest",
-              "bilinear"
-            ],
+            "enum": ["fast", "good", "best", "nearest", "bilinear"],
             "description": "_Non-standard_. Defaults to 'good'. Affects pattern (gradient, image, etc.) rendering quality."
           },
           "imageSmoothingEnabled": {
@@ -7937,31 +7772,17 @@
           },
           "antialias": {
             "type": "string",
-            "enum": [
-              "default",
-              "gray",
-              "none",
-              "subpixel"
-            ],
+            "enum": ["default", "gray", "none", "subpixel"],
             "description": "_Non-standard_. Sets the antialiasing mode."
           },
           "textDrawingMode": {
             "type": "string",
-            "enum": [
-              "path",
-              "glyph"
-            ],
+            "enum": ["path", "glyph"],
             "description": "Defaults to 'path'. The effect depends on the canvas type:\n\n* **Standard (image)** `'glyph'` and `'path'` both result in rasterized   text. Glyph mode is faster than path, but may result in lower-quality   text, especially when rotated or translated.\n\n* **PDF** `'glyph'` will embed text instead of paths into the PDF. This   is faster to encode, faster to open with PDF viewers, yields a smaller   file size and makes the text selectable. The subset of the font needed   to render the glyphs will be embedded in the PDF. This is usually the   mode you want to use with PDF canvases.\n\n* **SVG** glyph does not cause `<text>` elements to be produced as one   might expect ([cairo bug](https://gitlab.freedesktop.org/cairo/cairo/issues/253)).   Rather, glyph will create a `<defs>` section with a `<symbol>` for each   glyph, then those glyphs be reused via `<use>` elements. `'path'` mode   creates a `<path>` element for each text string. glyph mode is faster   and yields a smaller file size.\n\nIn glyph mode, `ctx.strokeText()` and `ctx.fillText()` behave the same (aside from using the stroke and fill style, respectively)."
           },
           "quality": {
             "type": "string",
-            "enum": [
-              "fast",
-              "good",
-              "best",
-              "nearest",
-              "bilinear"
-            ],
+            "enum": ["fast", "good", "best", "nearest", "bilinear"],
             "description": "_Non-standard_. Defaults to 'good'. Like `patternQuality`, but applies to transformations affecting more than just patterns."
           },
           "currentTransform": {
@@ -8008,10 +7829,7 @@
           },
           "direction": {
             "type": "string",
-            "enum": [
-              "ltr",
-              "rtl"
-            ]
+            "enum": ["ltr", "rtl"]
           }
         },
         "required": [
@@ -8079,19 +7897,11 @@
       },
       "CanvasLineCap": {
         "type": "string",
-        "enum": [
-          "butt",
-          "round",
-          "square"
-        ]
+        "enum": ["butt", "round", "square"]
       },
       "CanvasLineJoin": {
         "type": "string",
-        "enum": [
-          "bevel",
-          "miter",
-          "round"
-        ]
+        "enum": ["bevel", "miter", "round"]
       },
       "DOMMatrix": {
         "type": "object",
@@ -8207,24 +8017,11 @@
       },
       "CanvasTextBaseline": {
         "type": "string",
-        "enum": [
-          "alphabetic",
-          "bottom",
-          "hanging",
-          "ideographic",
-          "middle",
-          "top"
-        ]
+        "enum": ["alphabetic", "bottom", "hanging", "ideographic", "middle", "top"]
       },
       "CanvasTextAlign": {
         "type": "string",
-        "enum": [
-          "center",
-          "end",
-          "left",
-          "right",
-          "start"
-        ]
+        "enum": ["center", "end", "left", "right", "start"]
       },
       "Canvas": {
         "type": "object",
@@ -8237,11 +8034,7 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "image",
-              "pdf",
-              "svg"
-            ],
+            "enum": ["image", "pdf", "svg"],
             "description": "_Non standard._ The type of the canvas."
           },
           "stride": {
@@ -8249,12 +8042,7 @@
             "description": "_Non standard._ Getter. The stride used by the canvas."
           }
         },
-        "required": [
-          "width",
-          "height",
-          "type",
-          "stride"
-        ],
+        "required": ["width", "height", "type", "stride"],
         "additionalProperties": false
       },
       "IShare.TextOptions": {
@@ -8283,22 +8071,10 @@
           },
           "align": {
             "type": "string",
-            "enum": [
-              "right",
-              "left",
-              "center"
-            ]
+            "enum": ["right", "left", "center"]
           }
         },
-        "required": [
-          "ctx",
-          "x",
-          "y",
-          "text",
-          "font",
-          "fontSize",
-          "color"
-        ],
+        "required": ["ctx", "x", "y", "text", "font", "fontSize", "color"],
         "additionalProperties": false
       },
       "IShare.DrawTileOptions": {
@@ -8335,18 +8111,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "ctx",
-          "x",
-          "y",
-          "width",
-          "height",
-          "title",
-          "professor",
-          "location",
-          "font",
-          "fontSize"
-        ],
+        "required": ["ctx", "x", "y", "width", "height", "title", "professor", "location", "font", "fontSize"],
         "additionalProperties": false
       },
       "IShare.drawTimetableDatas": {
@@ -8374,14 +8139,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "lectures",
-          "timetableType",
-          "semesterName",
-          "isEnglish",
-          "semesterFontSize",
-          "tileFontSize"
-        ],
+        "required": ["lectures", "timetableType", "semesterName", "isEnglish", "semesterFontSize", "tileFontSize"],
         "additionalProperties": false
       },
       "IShare.TimetableImageQueryDto": {
@@ -8400,11 +8158,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "timetable",
-          "year",
-          "semester"
-        ],
+        "required": ["timetable", "year", "semester"],
         "additionalProperties": false
       },
       "IShare.TimetableIcalQueryDto": {
@@ -8423,11 +8177,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "timetable",
-          "year",
-          "semester"
-        ],
+        "required": ["timetable", "year", "semester"],
         "additionalProperties": false
       },
       "ISync.ScholarLectureType": {
@@ -8440,12 +8190,7 @@
           "LECTURE_TERM": {
             "type": "number",
             "description": "개설 학기. 1: 봄학기, 2:여름학기, 3: 가을학기, 4: 겨울학기",
-            "enum": [
-              1,
-              2,
-              3,
-              4
-            ]
+            "enum": [1, 2, 3, 4]
           },
           "SUBJECT_NO": {
             "type": "string",
@@ -8525,11 +8270,7 @@
           },
           "ENGLISH_LEC": {
             "type": "string",
-            "enum": [
-              "Y",
-              "N",
-              ""
-            ],
+            "enum": ["Y", "N", ""],
             "description": "영어 강의 여부"
           },
           "E_PROF_NAMES": {
@@ -8575,12 +8316,7 @@
           "LECTURE_TERM": {
             "type": "number",
             "description": "개설 학기. 1: 봄학기, 2:여름학기, 3: 가을학기, 4: 겨울학기",
-            "enum": [
-              1,
-              2,
-              3,
-              4
-            ]
+            "enum": [1, 2, 3, 4]
           },
           "SUBJECT_NO": {
             "type": "string",
@@ -8641,12 +8377,7 @@
           "LECTURE_TERM": {
             "type": "number",
             "description": "개설 학기. 1: 봄학기, 2:여름학기, 3: 가을학기, 4: 겨울학기",
-            "enum": [
-              1,
-              2,
-              3,
-              4
-            ]
+            "enum": [1, 2, 3, 4]
           },
           "SUBJECT_NO": {
             "type": "string",
@@ -8792,9 +8523,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "dayString"
-            ],
+            "required": ["dayString"],
             "additionalProperties": false
           }
         }
@@ -8809,12 +8538,7 @@
           "LECTURE_TERM": {
             "type": "number",
             "description": "개설 학기. 1: 봄학기, 2:여름학기, 3: 가을학기, 4: 겨울학기",
-            "enum": [
-              1,
-              2,
-              3,
-              4
-            ]
+            "enum": [1, 2, 3, 4]
           },
           "SUBJECT_NO": {
             "type": "string",
@@ -8932,10 +8656,7 @@
           },
           "LECTURE_TYPE": {
             "type": "string",
-            "enum": [
-              "l",
-              "e"
-            ],
+            "enum": ["l", "e"],
             "description": "수업 종류. l: lecture, e: experiment"
           },
           "BUILDING": {
@@ -8994,12 +8715,7 @@
           "LECTURE_TERM": {
             "type": "number",
             "description": "개설 학기. 1: 봄학기, 2:여름학기, 3: 가을학기, 4: 겨울학기",
-            "enum": [
-              1,
-              2,
-              3,
-              4
-            ]
+            "enum": [1, 2, 3, 4]
           },
           "SUBJECT_NO": {
             "type": "string",
@@ -9019,10 +8735,7 @@
           },
           "PROCESS_TYPE": {
             "type": "string",
-            "enum": [
-              "I",
-              "C"
-            ],
+            "enum": ["I", "C"],
             "description": "신청 기간 구분으로 유추. I: 수강신청기간 내 신청, C: 수강변경기간 내 신청"
           }
         },
@@ -9048,12 +8761,7 @@
           "semester": {
             "type": "number",
             "description": "동기화 대상 학기",
-            "enum": [
-              1,
-              2,
-              3,
-              4
-            ]
+            "enum": [1, 2, 3, 4]
           },
           "classtimes": {
             "type": "array",
@@ -9063,11 +8771,7 @@
             "description": "동기화 대상 수업시간 정보"
           }
         },
-        "required": [
-          "year",
-          "semester",
-          "classtimes"
-        ],
+        "required": ["year", "semester", "classtimes"],
         "additionalProperties": false
       },
       "ISync.TakenLectureBody": {
@@ -9080,12 +8784,7 @@
           "semester": {
             "type": "number",
             "description": "동기화 대상 학기",
-            "enum": [
-              1,
-              2,
-              3,
-              4
-            ]
+            "enum": [1, 2, 3, 4]
           },
           "attend": {
             "type": "array",
@@ -9095,11 +8794,7 @@
             "description": "동기화 대상 수강 강의 정보"
           }
         },
-        "required": [
-          "year",
-          "semester",
-          "attend"
-        ],
+        "required": ["year", "semester", "attend"],
         "additionalProperties": false
       },
       "ISync.ExamtimeBody": {
@@ -9112,12 +8807,7 @@
           "semester": {
             "type": "number",
             "description": "동기화 대상 학기",
-            "enum": [
-              1,
-              2,
-              3,
-              4
-            ]
+            "enum": [1, 2, 3, 4]
           },
           "examtimes": {
             "type": "array",
@@ -9127,11 +8817,7 @@
             "description": "동기화 대상 시험시간 정보"
           }
         },
-        "required": [
-          "year",
-          "semester",
-          "examtimes"
-        ],
+        "required": ["year", "semester", "examtimes"],
         "additionalProperties": false
       },
       "ISync.ScholarDBBody": {
@@ -9144,12 +8830,7 @@
           "semester": {
             "type": "number",
             "description": "동기화 대상 학기",
-            "enum": [
-              1,
-              2,
-              3,
-              4
-            ]
+            "enum": [1, 2, 3, 4]
           },
           "lectures": {
             "type": "array",
@@ -9166,12 +8847,7 @@
             "description": "강의 강사 정보"
           }
         },
-        "required": [
-          "year",
-          "semester",
-          "lectures",
-          "charges"
-        ],
+        "required": ["year", "semester", "lectures", "charges"],
         "additionalProperties": false
       },
       "ITimetable.Response": {
@@ -9197,10 +8873,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "id",
-          "arrange_order"
-        ],
+        "required": ["id", "arrange_order"],
         "additionalProperties": false
       },
       "ITimetable.QueryDto": {
@@ -9243,11 +8916,7 @@
             }
           }
         },
-        "required": [
-          "year",
-          "semester",
-          "lectures"
-        ],
+        "required": ["year", "semester", "lectures"],
         "additionalProperties": false
       },
       "ITimetable.AddLectureDto": {
@@ -9257,9 +8926,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "lecture"
-        ],
+        "required": ["lecture"],
         "additionalProperties": false
       },
       "ITimetable.ReorderTimetableDto": {
@@ -9269,9 +8936,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "arrange_order"
-        ],
+        "required": ["arrange_order"],
         "additionalProperties": false
       },
       "IUser.SsoInfoOneApp": {
@@ -9281,9 +8946,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "sso_info"
-        ],
+        "required": ["sso_info"],
         "additionalProperties": false
       },
       "IUser.TakenCoursesQueryDto": {
@@ -9504,9 +9167,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "token"
-        ],
+        "required": ["token"],
         "additionalProperties": false
       },
       "IUser.TokenResponse": {
@@ -9519,10 +9180,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "accessToken",
-          "refreshToken"
-        ],
+        "required": ["accessToken", "refreshToken"],
         "additionalProperties": false
       },
       "IUser.SimpleProfile": {
@@ -9595,9 +9253,7 @@
             }
           }
         },
-        "required": [
-          "lectures"
-        ],
+        "required": ["lectures"],
         "additionalProperties": false
       },
       "IWishlist.AddLectureDto": {
@@ -9607,9 +9263,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "lecture"
-        ],
+        "required": ["lecture"],
         "additionalProperties": false
       },
       "IWishlist.RemoveLectureDto": {
@@ -9619,48 +9273,20 @@
             "type": "number"
           }
         },
-        "required": [
-          "lecture"
-        ],
+        "required": ["lecture"],
         "additionalProperties": false
       },
       "CourseOrderQuery": {
         "type": "string",
-        "enum": [
-          "code",
-          "popular",
-          "studentCount"
-        ]
+        "enum": ["code", "popular", "studentCount"]
       },
       "level": {
         "type": "number",
-        "enum": [
-          100,
-          200,
-          300,
-          400,
-          500,
-          600,
-          700,
-          800,
-          900
-        ]
+        "enum": [100, 200, 300, 400, 500, 600, 700, 800, 900]
       },
       "CourseType": {
         "type": "string",
-        "enum": [
-          "ALL",
-          "BR",
-          "BE",
-          "MR",
-          "ME",
-          "MGC",
-          "HSE",
-          "GR",
-          "EG",
-          "OE",
-          "ETC"
-        ]
+        "enum": ["ALL", "BR", "BE", "MR", "ME", "MGC", "HSE", "GR", "EG", "OE", "ETC"]
       },
       "ICourseV2.Basic": {
         "type": "object",
@@ -9696,17 +9322,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "name",
-          "code",
-          "type",
-          "department",
-          "professors",
-          "summary",
-          "open",
-          "completed"
-        ],
+        "required": ["id", "name", "code", "type", "department", "professors", "summary", "open", "completed"],
         "additionalProperties": false
       },
       "IDepartmentV2.Basic": {
@@ -9719,10 +9335,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "name"
-        ],
+        "required": ["id", "name"],
         "additionalProperties": false
       },
       "IProfessorV2.Basic": {
@@ -9735,10 +9348,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "name"
-        ],
+        "required": ["id", "name"],
         "additionalProperties": false
       },
       "ICourseV2.Detail": {
@@ -9791,12 +9401,7 @@
                         }
                       }
                     },
-                    "required": [
-                      "lectureId",
-                      "subtitle",
-                      "classNo",
-                      "professors"
-                    ],
+                    "required": ["lectureId", "subtitle", "classNo", "professors"],
                     "additionalProperties": false
                   }
                 },
@@ -9811,12 +9416,7 @@
                   ]
                 }
               },
-              "required": [
-                "year",
-                "semester",
-                "classes",
-                "myLectureId"
-              ],
+              "required": ["year", "semester", "classes", "myLectureId"],
               "additionalProperties": false
             }
           },
@@ -9858,19 +9458,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": [
-                "ALL",
-                "BR",
-                "BE",
-                "MR",
-                "ME",
-                "MGC",
-                "HSE",
-                "GR",
-                "EG",
-                "OE",
-                "ETC"
-              ],
+              "enum": ["ALL", "BR", "BE", "MR", "ME", "MGC", "HSE", "GR", "EG", "OE", "ETC"],
               "$ref": "#/components/schemas/CourseType"
             }
           },
@@ -9880,21 +9468,17 @@
               "type": "number"
             }
           },
+          "departmentCode": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "level": {
             "type": "array",
             "items": {
               "type": "integer",
-              "enum": [
-                100,
-                200,
-                300,
-                400,
-                500,
-                600,
-                700,
-                800,
-                900
-              ],
+              "enum": [100, 200, 300, 400, 500, 600, 700, 800, 900],
               "$ref": "#/components/schemas/level"
             }
           },
@@ -9907,11 +9491,7 @@
           "order": {
             "$ref": "#/components/schemas/CourseOrderQuery",
             "type": "string",
-            "enum": [
-              "code",
-              "popular",
-              "studentCount"
-            ]
+            "enum": ["code", "popular", "studentCount"]
           },
           "offset": {
             "type": "number"
@@ -9935,11 +9515,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "lectureId",
-          "name",
-          "totalRemainingCount"
-        ],
+        "required": ["lectureId", "name", "totalRemainingCount"],
         "additionalProperties": false
       },
       "ICourseV2.GETCoursesResponse": {
@@ -9955,10 +9531,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "courses",
-          "totalCount"
-        ],
+        "required": ["courses", "totalCount"],
         "additionalProperties": false
       },
       "IDepartmentV2.Detail": {
@@ -9974,11 +9547,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "name",
-          "code"
-        ],
+        "required": ["id", "name", "code"],
         "additionalProperties": false
       },
       "IDepartmentV2.Response": {
@@ -9991,9 +9560,7 @@
             }
           }
         },
-        "required": [
-          "departments"
-        ],
+        "required": ["departments"],
         "additionalProperties": false
       },
       "IFriendV2.Friend": {
@@ -10009,11 +9576,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "name",
-          "isFavorite"
-        ],
+        "required": ["id", "name", "isFavorite"],
         "additionalProperties": false
       },
       "IFriendV2.FriendListItem": {
@@ -10039,12 +9602,7 @@
             ]
           }
         },
-        "required": [
-          "hasScheduleNow",
-          "id",
-          "isFavorite",
-          "name"
-        ],
+        "required": ["hasScheduleNow", "id", "isFavorite", "name"],
         "additionalProperties": false
       },
       "IFriendV2.GetFriendsResDto": {
@@ -10060,10 +9618,7 @@
             }
           }
         },
-        "required": [
-          "checkedAt",
-          "friends"
-        ],
+        "required": ["checkedAt", "friends"],
         "additionalProperties": false
       },
       "IFriendV2.GetCodeResDto": {
@@ -10073,9 +9628,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "code"
-        ],
+        "required": ["code"],
         "additionalProperties": false
       },
       "IFriendV2.AddFriendResDto": {
@@ -10085,9 +9638,7 @@
             "$ref": "#/components/schemas/IFriendV2.Friend"
           }
         },
-        "required": [
-          "friend"
-        ],
+        "required": ["friend"],
         "additionalProperties": false
       },
       "IFriendV2.AddFriendReqDto": {
@@ -10098,9 +9649,7 @@
             "pattern": "^[ACDEFHJKLMNPQRTUVWXY3479]{6}$"
           }
         },
-        "required": [
-          "code"
-        ],
+        "required": ["code"],
         "additionalProperties": false
       },
       "IFriendV2.UpdateFavoriteReqDto": {
@@ -10110,9 +9659,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "isFavorite"
-        ],
+        "required": ["isFavorite"],
         "additionalProperties": false
       },
       "IFriendV2.UpdateFavoriteResDto": {
@@ -10125,10 +9672,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "isFavorite"
-        ],
+        "required": ["id", "isFavorite"],
         "additionalProperties": false
       },
       "IFriendV2.DeleteFriendResDto": {
@@ -10138,51 +9682,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "id"
-        ],
-        "additionalProperties": false
-      },
-      "ITimetableV2.TimetableSummary": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number"
-          },
-          "name": {
-            "type": "string"
-          },
-          "year": {
-            "oneOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "semester": {
-            "oneOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "timeTableOrder": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "year",
-          "semester",
-          "timeTableOrder"
-        ],
+        "required": ["id"],
         "additionalProperties": false
       },
       "IFriendV2.OverlapFriend": {
@@ -10218,20 +9718,11 @@
                 "type": "number"
               }
             },
-            "required": [
-              "id",
-              "year",
-              "semester"
-            ],
+            "required": ["id", "year", "semester"],
             "additionalProperties": false
           }
         },
-        "required": [
-          "id",
-          "isFavorite",
-          "name",
-          "timetable"
-        ],
+        "required": ["id", "isFavorite", "name", "timetable"],
         "additionalProperties": false
       },
       "IFriendV2.GetOverlapsResDto": {
@@ -10250,10 +9741,7 @@
             }
           }
         },
-        "required": [
-          "sameLecture",
-          "sameCourseOtherSemester"
-        ],
+        "required": ["sameLecture", "sameCourseOtherSemester"],
         "additionalProperties": false
       },
       "ILectureV2.Classtime": {
@@ -10278,14 +9766,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "day",
-          "begin",
-          "end",
-          "buildingCode",
-          "buildingName",
-          "roomName"
-        ],
+        "required": ["day", "begin", "end", "buildingCode", "buildingName", "roomName"],
         "additionalProperties": false
       },
       "ILectureV2.ExamTime": {
@@ -10304,12 +9785,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "day",
-          "str",
-          "begin",
-          "end"
-        ],
+        "required": ["day", "str", "begin", "end"],
         "additionalProperties": false
       },
       "ILectureV2.Basic": {
@@ -10443,21 +9919,12 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "id",
-                "name",
-                "code",
-                "type",
-                "lectures",
-                "completed"
-              ],
+              "required": ["id", "name", "code", "type", "lectures", "completed"],
               "additionalProperties": false
             }
           }
         },
-        "required": [
-          "courses"
-        ],
+        "required": ["courses"],
         "additionalProperties": false
       },
       "ILectureV2.getQuery": {
@@ -10470,19 +9937,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": [
-                "ALL",
-                "BR",
-                "BE",
-                "MR",
-                "ME",
-                "MGC",
-                "HSE",
-                "GR",
-                "EG",
-                "OE",
-                "ETC"
-              ],
+              "enum": ["ALL", "BR", "BE", "MR", "ME", "MGC", "HSE", "GR", "EG", "OE", "ETC"],
               "$ref": "#/components/schemas/CourseType"
             }
           },
@@ -10492,21 +9947,17 @@
               "type": "number"
             }
           },
+          "departmentCode": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "level": {
             "type": "array",
             "items": {
               "type": "integer",
-              "enum": [
-                100,
-                200,
-                300,
-                400,
-                500,
-                600,
-                700,
-                800,
-                900
-              ],
+              "enum": [100, 200, 300, 400, 500, 600, 700, 800, 900],
               "$ref": "#/components/schemas/level"
             }
           },
@@ -10538,11 +9989,7 @@
           "order": {
             "$ref": "#/components/schemas/CourseOrderQuery",
             "type": "string",
-            "enum": [
-              "code",
-              "popular",
-              "studentCount"
-            ]
+            "enum": ["code", "popular", "studentCount"]
           },
           "limit": {
             "type": "number"
@@ -10551,10 +9998,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "year",
-          "semester"
-        ],
+        "required": ["year", "semester"],
         "additionalProperties": false
       },
       "IReviewV2.Basic": {
@@ -10656,14 +10100,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "reviews",
-          "averageGrade",
-          "averageLoad",
-          "averageSpeech",
-          "department",
-          "totalCount"
-        ],
+        "required": ["reviews", "averageGrade", "averageLoad", "averageSpeech", "department", "totalCount"],
         "additionalProperties": false
       },
       "IReviewV2.QueryDto": {
@@ -10677,12 +10114,7 @@
           },
           "mode": {
             "type": "string",
-            "enum": [
-              "default",
-              "recent",
-              "hall-of-fame",
-              "popular-feed"
-            ]
+            "enum": ["default", "recent", "hall-of-fame", "popular-feed"]
           },
           "year": {
             "type": "number"
@@ -10697,11 +10129,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "mode",
-          "offset",
-          "limit"
-        ],
+        "required": ["mode", "offset", "limit"],
         "additionalProperties": false
       },
       "IReviewV2.CreateDto": {
@@ -10734,13 +10162,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "lectureId",
-          "content",
-          "grade",
-          "load",
-          "speech"
-        ],
+        "required": ["lectureId", "content", "grade", "load", "speech"],
         "additionalProperties": false
       },
       "IReviewV2.CreateResponseDto": {
@@ -10750,9 +10172,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "additionalProperties": false
       },
       "IReviewV2.UpdateDto": {
@@ -10781,12 +10201,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "content",
-          "grade",
-          "load",
-          "speech"
-        ],
+        "required": ["content", "grade", "load", "speech"],
         "additionalProperties": false
       },
       "IReviewV2.UpdateResponseDto": {
@@ -10797,9 +10212,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "additionalProperties": false
       },
       "IReviewV2.PatchLikedDto": {
@@ -10811,17 +10224,11 @@
           },
           "action": {
             "type": "string",
-            "enum": [
-              "like",
-              "unlike"
-            ],
+            "enum": ["like", "unlike"],
             "minLength": 1
           }
         },
-        "required": [
-          "reviewId",
-          "action"
-        ],
+        "required": ["reviewId", "action"],
         "additionalProperties": false
       },
       "ITimetableV2.GetTimetablesReqDto": {
@@ -10837,10 +10244,7 @@
             "minimum": 1
           }
         },
-        "required": [
-          "year",
-          "semester"
-        ],
+        "required": ["year", "semester"],
         "additionalProperties": false
       },
       "ITimetableV2.GetTimetablesResDto": {
@@ -10853,9 +10257,85 @@
             }
           }
         },
-        "required": [
-          "timetables"
-        ],
+        "required": ["timetables"],
+        "additionalProperties": false
+      },
+      "ITimetableV2.OwnTimetableSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "year": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "semester": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeTableOrder": {
+            "type": "number"
+          },
+          "isMain": {
+            "type": "boolean"
+          },
+          "isShared": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id", "isMain", "isShared", "name", "semester", "timeTableOrder", "year"],
+        "additionalProperties": false
+      },
+      "ITimetableV2.TimetableSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "year": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "semester": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeTableOrder": {
+            "type": "number"
+          }
+        },
+        "required": ["id", "name", "year", "semester", "timeTableOrder"],
         "additionalProperties": false
       },
       "ITimetableV2.DeleteReqDto": {
@@ -10866,9 +10346,7 @@
             "minimum": 0
           }
         },
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "additionalProperties": false
       },
       "ITimetableV2.DeleteResDto": {
@@ -10878,9 +10356,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "message"
-        ],
+        "required": ["message"],
         "additionalProperties": false
       },
       "ITimetableV2.UpdateReqDto": {
@@ -10899,9 +10375,7 @@
             "minimum": 0
           }
         },
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "additionalProperties": false
       },
       "ITimetableV2.UpdateResDto": {
@@ -10911,9 +10385,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "message"
-        ],
+        "required": ["message"],
         "additionalProperties": false
       },
       "ITimetableV2.DepartmentResDto": {
@@ -10927,10 +10399,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "name"
-        ],
+        "required": ["id", "name"],
         "additionalProperties": false
       },
       "ITimetableV2.ProfessorResDto": {
@@ -10944,10 +10413,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "name"
-        ],
+        "required": ["id", "name"],
         "additionalProperties": false
       },
       "ITimetableV2.ClassResDto": {
@@ -10978,14 +10444,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "day",
-          "begin",
-          "end",
-          "buildingCode",
-          "buildingName",
-          "roomName"
-        ],
+        "required": ["day", "begin", "end", "buildingCode", "buildingName", "roomName"],
         "additionalProperties": false
       },
       "ITimetableV2.ExamTimeResDto": {
@@ -11005,12 +10464,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "day",
-          "str",
-          "begin",
-          "end"
-        ],
+        "required": ["day", "str", "begin", "end"],
         "additionalProperties": false
       },
       "ITimetableV2.LectureResDto": {
@@ -11133,9 +10587,7 @@
             }
           }
         },
-        "required": [
-          "lectures"
-        ],
+        "required": ["lectures"],
         "additionalProperties": false
       },
       "ITimetableV2.TimetableItem": {
@@ -11151,10 +10603,7 @@
                 "$ref": "#/components/schemas/ITimetableV2.LectureResDto"
               }
             },
-            "required": [
-              "kind",
-              "data"
-            ],
+            "required": ["kind", "data"],
             "additionalProperties": false
           },
           {
@@ -11168,10 +10617,7 @@
                 "$ref": "#/components/schemas/ICustomblock.Basic"
               }
             },
-            "required": [
-              "kind",
-              "data"
-            ],
+            "required": ["kind", "data"],
             "additionalProperties": false
           }
         ]
@@ -11192,10 +10638,7 @@
             }
           }
         },
-        "required": [
-          "customBlocks",
-          "lectures"
-        ],
+        "required": ["customBlocks", "lectures"],
         "additionalProperties": false
       },
       "ITimetableV2.TimetableChange": {
@@ -11215,11 +10658,7 @@
                 "type": "number"
               }
             },
-            "required": [
-              "op",
-              "kind",
-              "lectureId"
-            ],
+            "required": ["op", "kind", "lectureId"],
             "additionalProperties": false
           },
           {
@@ -11237,11 +10676,7 @@
                 "$ref": "#/components/schemas/ICustomblock.CreateDto"
               }
             },
-            "required": [
-              "op",
-              "kind",
-              "data"
-            ],
+            "required": ["op", "kind", "data"],
             "additionalProperties": false
           },
           {
@@ -11258,11 +10693,7 @@
                 "type": "number"
               }
             },
-            "required": [
-              "op",
-              "kind",
-              "id"
-            ],
+            "required": ["op", "kind", "id"],
             "additionalProperties": false
           },
           {
@@ -11283,22 +10714,14 @@
                 "$ref": "#/components/schemas/ICustomblock.UpdateDto"
               }
             },
-            "required": [
-              "op",
-              "kind",
-              "id",
-              "data"
-            ],
+            "required": ["op", "kind", "id", "data"],
             "additionalProperties": false
           }
         ]
       },
       "TimetableItemKind": {
         "type": "string",
-        "enum": [
-          "lecture",
-          "custom"
-        ]
+        "enum": ["lecture", "custom"]
       },
       "ITimetableV2.UpdateItemsReqDtoV1": {
         "type": "object",
@@ -11311,11 +10734,140 @@
             "minItems": 1
           }
         },
-        "required": [
-          "changes"
-        ],
+        "required": ["changes"],
         "additionalProperties": false,
         "description": "Legacy request. Cannot be combined with grouped changes; returns UpdateItemsResDtoV1."
+      },
+      "ITimetableV2.UpdateCustomBlockDto": {
+        "type": "object",
+        "properties": {
+          "block_name": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string"
+          },
+          "day": {
+            "type": "number"
+          },
+          "begin": {
+            "type": "number"
+          },
+          "end": {
+            "type": "number"
+          },
+          "times": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ICustomblock.Time"
+            }
+          },
+          "id": {
+            "type": "number"
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "ITimetableV2.AddCustomBlockDto": {
+        "type": "object",
+        "properties": {
+          "block_name": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string"
+          },
+          "day": {
+            "type": "number"
+          },
+          "begin": {
+            "type": "number"
+          },
+          "end": {
+            "type": "number"
+          },
+          "times": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ICustomblock.Time"
+            }
+          },
+          "id": {
+            "type": "number",
+            "description": "Existing item IDs are ignored on creation."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["block_name", "place"]
+      },
+      "ITimetableV2.AddItemsDto": {
+        "type": "object",
+        "properties": {
+          "lectureIds": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "customBlocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ITimetableV2.AddCustomBlockDto"
+            }
+          }
+        },
+        "required": ["lectureIds", "customBlocks"],
+        "additionalProperties": false
+      },
+      "ITimetableV2.DeleteItemsDto": {
+        "type": "object",
+        "properties": {
+          "lectureIds": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "customBlockIds": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": ["lectureIds", "customBlockIds"],
+        "additionalProperties": false
+      },
+      "ITimetableV2.UpdateItemsDto": {
+        "type": "object",
+        "properties": {
+          "customBlocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ITimetableV2.UpdateCustomBlockDto"
+            }
+          }
+        },
+        "required": ["customBlocks"],
+        "additionalProperties": false
+      },
+      "ITimetableV2.UpdateItemsReqDtoV2": {
+        "type": "object",
+        "properties": {
+          "adds": {
+            "$ref": "#/components/schemas/ITimetableV2.AddItemsDto"
+          },
+          "deletes": {
+            "$ref": "#/components/schemas/ITimetableV2.DeleteItemsDto"
+          },
+          "updates": {
+            "$ref": "#/components/schemas/ITimetableV2.UpdateItemsDto"
+          }
+        },
+        "required": ["adds", "deletes", "updates"],
+        "additionalProperties": false,
+        "description": "Applies deletes, updates, then adds atomically. At least one item across the groups is required."
       },
       "ITimetableV2.UpdateItemsResDtoV1": {
         "type": "object",
@@ -11341,19 +10893,31 @@
                   "type": "number"
                 }
               },
-              "required": [
-                "index",
-                "kind",
-                "id"
-              ],
+              "required": ["index", "kind", "id"],
               "additionalProperties": false
             }
           }
         },
-        "required": [
-          "timetableItems",
-          "results"
-        ],
+        "required": ["timetableItems", "results"],
+        "additionalProperties": false
+      },
+      "ITimetableV2.UpdateItemsResDtoV2": {
+        "type": "object",
+        "properties": {
+          "lectures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ITimetableV2.LectureResDto"
+            }
+          },
+          "customBlocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ICustomblock.Basic"
+            }
+          }
+        },
+        "required": ["lectures", "customBlocks"],
         "additionalProperties": false
       },
       "ITimetableV2.UpdateLectureReqDto": {
@@ -11365,16 +10929,10 @@
           },
           "action": {
             "type": "string",
-            "enum": [
-              "add",
-              "delete"
-            ]
+            "enum": ["add", "delete"]
           }
         },
-        "required": [
-          "lectureId",
-          "action"
-        ],
+        "required": ["lectureId", "action"],
         "additionalProperties": false
       },
       "ITimetableV2.UpdateLectureResDto": {
@@ -11384,9 +10942,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "message"
-        ],
+        "required": ["message"],
         "additionalProperties": false
       },
       "ITimetableV2.CreateReqDto": {
@@ -11412,10 +10968,7 @@
             "minimum": 1
           }
         },
-        "required": [
-          "year",
-          "semester"
-        ],
+        "required": ["year", "semester"],
         "additionalProperties": false
       },
       "ITimetableV2.CreateResDto": {
@@ -11426,9 +10979,7 @@
             "minimum": 0
           }
         },
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "additionalProperties": false
       },
       "ITimetableV2.MyTimetableReqDto": {
@@ -11444,10 +10995,7 @@
             "minimum": 1
           }
         },
-        "required": [
-          "year",
-          "semester"
-        ],
+        "required": ["year", "semester"],
         "additionalProperties": false
       },
       "ITimetableV2.MyTimetableResDto": {
@@ -11467,10 +11015,7 @@
             }
           }
         },
-        "required": [
-          "customBlocks",
-          "lectures"
-        ]
+        "required": ["customBlocks", "lectures"]
       },
       "ITimetableV2.HomeTimetableReqDto": {
         "type": "object",
@@ -11482,10 +11027,7 @@
             "type": "integer"
           }
         },
-        "required": [
-          "semester",
-          "year"
-        ],
+        "required": ["semester", "year"],
         "additionalProperties": false
       },
       "ITimetableV2.SetHomeTimetableReqDto": {
@@ -11505,11 +11047,34 @@
             "minimum": 1
           }
         },
-        "required": [
-          "semester",
-          "timetableId",
-          "year"
-        ],
+        "required": ["semester", "timetableId", "year"],
+        "additionalProperties": false
+      },
+      "ITimetableV2.SetSharedTimetableReqDto": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "semester": {
+            "type": "integer",
+            "maximum": 4,
+            "minimum": 1
+          },
+          "timetableId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["semester", "timetableId", "year"],
         "additionalProperties": false
       },
       "ITimetableV2.HomeTimetableResDto": {
@@ -11526,6 +11091,10 @@
             "items": {
               "$ref": "#/components/schemas/ICustomblock.Basic"
             }
+          },
+          "timetableType": {
+            "type": "string",
+            "enum": ["scholar", "timetable"]
           },
           "timetableId": {
             "oneOf": [
@@ -11545,24 +11114,104 @@
           },
           "semester": {
             "type": "number"
+          }
+        },
+        "required": ["customBlocks", "lectures", "name", "semester", "timetableId", "timetableType", "year"],
+        "additionalProperties": false
+      },
+      "ITimetableV2.SharedTimetableResDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lectures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ITimetableV2.LectureResDto"
+            }
+          },
+          "customBlocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ICustomblock.Basic"
+            }
           },
           "timetableType": {
             "type": "string",
-            "enum": [
-              "scholar",
-              "timetable"
+            "enum": ["scholar", "timetable"]
+          },
+          "timetableId": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
             ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number"
+          },
+          "semester": {
+            "type": "number"
           }
         },
-        "required": [
-          "customBlocks",
-          "lectures",
-          "name",
-          "semester",
-          "timetableId",
-          "timetableType",
-          "year"
-        ],
+        "required": ["customBlocks", "lectures", "name", "semester", "timetableId", "timetableType", "year"]
+      },
+      "ITimetableV2.TimetableSelectionResDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "timetableType": {
+            "type": "string",
+            "enum": ["scholar", "timetable"]
+          },
+          "timetableId": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number"
+          },
+          "semester": {
+            "type": "number"
+          }
+        },
+        "required": ["name", "semester", "timetableId", "timetableType", "year"]
+      },
+      "ITimetableV2.SharedTimetableSemestersResDto": {
+        "type": "object",
+        "properties": {
+          "semesters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "number"
+                },
+                "semester": {
+                  "type": "number"
+                }
+              },
+              "required": ["year", "semester"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["semesters"],
         "additionalProperties": false
       },
       "ITimetableV2.GetTimetablesBySemesterReqDto": {
@@ -11600,19 +11249,12 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "id",
-                "name"
-              ],
+              "required": ["id", "name"],
               "additionalProperties": false
             }
           }
         },
-        "required": [
-          "year",
-          "semester",
-          "timetables"
-        ],
+        "required": ["year", "semester", "timetables"],
         "additionalProperties": false
       },
       "ITimetableV2.GetTimetablesBySemesterResDto": {
@@ -11625,9 +11267,7 @@
             }
           }
         },
-        "required": [
-          "semesters"
-        ],
+        "required": ["semesters"],
         "additionalProperties": false
       },
       "IUserV2.SsoInfoOneApp": {
@@ -11637,9 +11277,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "sso_info"
-        ],
+        "required": ["sso_info"],
         "additionalProperties": false
       },
       "IUserV2.TakenCoursesQueryDto": {
@@ -11890,15 +11528,7 @@
             }
           }
         },
-        "required": [
-          "id",
-          "name",
-          "mail",
-          "studentNumber",
-          "degree",
-          "majorDepartments",
-          "interestedDepartments"
-        ],
+        "required": ["id", "name", "mail", "studentNumber", "degree", "majorDepartments", "interestedDepartments"],
         "additionalProperties": false
       },
       "IUserV2.TokenDto": {
@@ -11909,9 +11539,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "token"
-        ],
+        "required": ["token"],
         "additionalProperties": false
       },
       "IUserV2.TokenResponse": {
@@ -11924,10 +11552,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "accessToken",
-          "refreshToken"
-        ],
+        "required": ["accessToken", "refreshToken"],
         "additionalProperties": false
       },
       "IUserV2.SimpleProfile": {
@@ -12001,10 +11626,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "name"
-        ],
+        "required": ["id", "name"],
         "additionalProperties": false
       },
       "IUserV2.LectureItem": {
@@ -12034,14 +11656,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "name",
-          "code",
-          "courseId",
-          "lectureId",
-          "professors",
-          "written"
-        ],
+        "required": ["name", "code", "courseId", "lectureId", "professors", "written"],
         "additionalProperties": false
       },
       "IUserV2.LecturesWrap": {
@@ -12062,11 +11677,7 @@
             }
           }
         },
-        "required": [
-          "year",
-          "semester",
-          "lectures"
-        ],
+        "required": ["year", "semester", "lectures"],
         "additionalProperties": false
       },
       "IUserV2.LecturesResponse": {
@@ -12091,12 +11702,7 @@
             }
           }
         },
-        "required": [
-          "totalLecturesCount",
-          "reviewedLecturesCount",
-          "totalLikesCount",
-          "lecturesWrap"
-        ],
+        "required": ["totalLecturesCount", "reviewedLecturesCount", "totalLikesCount", "lecturesWrap"],
         "additionalProperties": false
       },
       "IUserV2.WishlistCourseItem": {
@@ -12124,14 +11730,7 @@
             }
           }
         },
-        "required": [
-          "id",
-          "name",
-          "code",
-          "type",
-          "completed",
-          "lectures"
-        ],
+        "required": ["id", "name", "code", "type", "completed", "lectures"],
         "additionalProperties": false
       },
       "IUserV2.WrittenReviewsResponse": {
@@ -12144,9 +11743,7 @@
             }
           }
         },
-        "required": [
-          "reviews"
-        ],
+        "required": ["reviews"],
         "additionalProperties": false
       },
       "IUserV2.WishlistResponse": {
@@ -12159,9 +11756,7 @@
             }
           }
         },
-        "required": [
-          "courses"
-        ],
+        "required": ["courses"],
         "additionalProperties": false
       },
       "IUserV2.UpdateWishlistDto": {
@@ -12173,16 +11768,10 @@
           },
           "mode": {
             "type": "string",
-            "enum": [
-              "add",
-              "delete"
-            ]
+            "enum": ["add", "delete"]
           }
         },
-        "required": [
-          "lectureId",
-          "mode"
-        ],
+        "required": ["lectureId", "mode"],
         "additionalProperties": false
       },
       "IUserV2.WishlistQueryDto": {
@@ -12198,381 +11787,7 @@
             "minimum": 1
           }
         },
-        "required": [
-          "year",
-          "semester"
-        ],
-        "additionalProperties": false
-      },
-      "ITimetableV2.SharedTimetableResDto": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "lectures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ITimetableV2.LectureResDto"
-            }
-          },
-          "customBlocks": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ICustomblock.Basic"
-            }
-          },
-          "timetableId": {
-            "oneOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "name": {
-            "type": "string"
-          },
-          "year": {
-            "type": "number"
-          },
-          "semester": {
-            "type": "number"
-          },
-          "timetableType": {
-            "type": "string",
-            "enum": [
-              "scholar",
-              "timetable"
-            ]
-          }
-        },
-        "required": [
-          "customBlocks",
-          "lectures",
-          "name",
-          "semester",
-          "timetableId",
-          "timetableType",
-          "year"
-        ]
-      },
-      "ITimetableV2.SetSharedTimetableReqDto": {
-        "type": "object",
-        "properties": {
-          "year": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "semester": {
-            "type": "integer",
-            "maximum": 4,
-            "minimum": 1
-          },
-          "timetableId": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 1
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "semester",
-          "timetableId",
-          "year"
-        ],
-        "additionalProperties": false
-      },
-      "ITimetableV2.OwnTimetableSummary": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number"
-          },
-          "name": {
-            "type": "string"
-          },
-          "year": {
-            "oneOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "semester": {
-            "oneOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "timeTableOrder": {
-            "type": "number"
-          },
-          "isMain": {
-            "type": "boolean"
-          },
-          "isShared": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "isMain",
-          "isShared",
-          "name",
-          "semester",
-          "timeTableOrder",
-          "year"
-        ],
-        "additionalProperties": false
-      },
-      "ITimetableV2.SharedTimetableSemestersResDto": {
-        "type": "object",
-        "properties": {
-          "semesters": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "year": {
-                  "type": "number"
-                },
-                "semester": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "year",
-                "semester"
-              ],
-              "additionalProperties": false
-            }
-          }
-        },
-        "required": [
-          "semesters"
-        ],
-        "additionalProperties": false
-      },
-      "ITimetableV2.TimetableSelectionResDto": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "timetableId": {
-            "oneOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "name": {
-            "type": "string"
-          },
-          "year": {
-            "type": "number"
-          },
-          "semester": {
-            "type": "number"
-          },
-          "timetableType": {
-            "type": "string",
-            "enum": [
-              "scholar",
-              "timetable"
-            ]
-          }
-        },
-        "required": [
-          "name",
-          "semester",
-          "timetableId",
-          "timetableType",
-          "year"
-        ]
-      },
-      "ITimetableV2.UpdateCustomBlockDto": {
-        "type": "object",
-        "properties": {
-          "block_name": {
-            "type": "string"
-          },
-          "place": {
-            "type": "string"
-          },
-          "day": {
-            "type": "number"
-          },
-          "begin": {
-            "type": "number"
-          },
-          "end": {
-            "type": "number"
-          },
-          "times": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ICustomblock.Time"
-            }
-          },
-          "id": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "id"
-        ],
-        "additionalProperties": false
-      },
-      "ITimetableV2.UpdateItemsReqDtoV2": {
-        "type": "object",
-        "properties": {
-          "adds": {
-            "$ref": "#/components/schemas/ITimetableV2.AddItemsDto"
-          },
-          "deletes": {
-            "$ref": "#/components/schemas/ITimetableV2.DeleteItemsDto"
-          },
-          "updates": {
-            "$ref": "#/components/schemas/ITimetableV2.UpdateItemsDto"
-          }
-        },
-        "required": [
-          "adds",
-          "deletes",
-          "updates"
-        ],
-        "additionalProperties": false,
-        "description": "Applies deletes, updates, then adds atomically. At least one item across the groups is required."
-      },
-      "ITimetableV2.UpdateItemsResDtoV2": {
-        "type": "object",
-        "properties": {
-          "customBlocks": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ICustomblock.Basic"
-            }
-          },
-          "lectures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ITimetableV2.LectureResDto"
-            }
-          }
-        },
-        "required": [
-          "lectures",
-          "customBlocks"
-        ],
-        "additionalProperties": false
-      },
-      "ITimetableV2.AddCustomBlockDto": {
-        "type": "object",
-        "properties": {
-          "block_name": {
-            "type": "string"
-          },
-          "place": {
-            "type": "string"
-          },
-          "day": {
-            "type": "number"
-          },
-          "begin": {
-            "type": "number"
-          },
-          "end": {
-            "type": "number"
-          },
-          "times": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ICustomblock.Time"
-            }
-          },
-          "id": {
-            "type": "number",
-            "description": "Existing item IDs are ignored on creation."
-          }
-        },
-        "additionalProperties": false,
-        "required": [
-          "block_name",
-          "place"
-        ]
-      },
-      "ITimetableV2.AddItemsDto": {
-        "type": "object",
-        "properties": {
-          "customBlocks": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ITimetableV2.AddCustomBlockDto"
-            }
-          },
-          "lectureIds": {
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          }
-        },
-        "required": [
-          "lectureIds",
-          "customBlocks"
-        ],
-        "additionalProperties": false
-      },
-      "ITimetableV2.DeleteItemsDto": {
-        "type": "object",
-        "properties": {
-          "lectureIds": {
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          },
-          "customBlockIds": {
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          }
-        },
-        "required": [
-          "lectureIds",
-          "customBlockIds"
-        ],
-        "additionalProperties": false
-      },
-      "ITimetableV2.UpdateItemsDto": {
-        "type": "object",
-        "properties": {
-          "customBlocks": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ITimetableV2.UpdateCustomBlockDto"
-            }
-          }
-        },
-        "required": [
-          "customBlocks"
-        ],
+        "required": ["year", "semester"],
         "additionalProperties": false
       }
     },
