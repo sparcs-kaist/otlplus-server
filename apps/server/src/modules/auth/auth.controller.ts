@@ -52,7 +52,9 @@ export class AuthController {
         const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https'
         const host = req.get('host')
         const requestBaseUrl = host ? `${protocol}://${host}` : undefined
-        const baseUrl = process.env.NODE_ENV === 'dev'
+        // API 전용 도메인에는 웹 페이지가 없으므로 WEB_URL로 redirect한다.
+        const isApiOnlyHost = process.env.NODE_ENV === 'dev' || host === 'api-otl.sparcs.org'
+        const baseUrl = isApiOnlyHost
           ? (process.env.WEB_URL ?? requestBaseUrl)
           : (requestBaseUrl ?? process.env.WEB_URL)
 
