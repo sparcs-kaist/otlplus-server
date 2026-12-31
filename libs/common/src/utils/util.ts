@@ -52,13 +52,7 @@ export function applyOffset<T>(query: T[], offset: number) {
   return query?.slice(offset) ?? []
 }
 
-export const getTimeNumeric = (time: Date, isClass = true) => {
-  const beginNumeric = time.getUTCHours() * 60 + time.getUTCMinutes()
-  if (beginNumeric % 30 && isClass) {
-    return beginNumeric - (beginNumeric % 30)
-  }
-  return beginNumeric
-}
+export const getTimeNumeric = (time: Date) => time.getUTCHours() * 60 + time.getUTCMinutes()
 
 export function generationUnionTypeChecker<UnionType extends string>(...values: UnionType[]) {
   return (value: unknown): UnionType | Error => {

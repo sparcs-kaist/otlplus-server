@@ -136,8 +136,8 @@ export const toJsonWishlistV2 = (
           })),
           classes: lecture.subject_classtime.map((ct) => ({
             day: ct.day,
-            begin: getTimeNumeric(ct.begin, false),
-            end: getTimeNumeric(ct.end, false),
+            begin: getTimeNumeric(ct.begin),
+            end: getTimeNumeric(ct.end),
             buildingCode: ct.building_id,
             buildingName:
               language === 'en' && ct.building_full_name_en ? ct.building_full_name_en : ct.building_full_name,
@@ -149,8 +149,8 @@ export const toJsonWishlistV2 = (
               const temp = toJsonExamtime(et)
               return language === 'en' ? temp.str_en : temp.str
             })(),
-            begin: getTimeNumeric(et.begin, false),
-            end: getTimeNumeric(et.end, false),
+            begin: getTimeNumeric(et.begin),
+            end: getTimeNumeric(et.end),
           })),
           classDuration: lecture.num_classes,
           expDuration: lecture.num_labs,

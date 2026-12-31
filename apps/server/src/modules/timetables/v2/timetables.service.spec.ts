@@ -13,12 +13,16 @@ import { TimetablesServiceV2 } from './timetables.service'
 
 // Transaction isolation/rollback is covered by the repository integration test.
 jest.mock('@nestjs-cls/transactional', () => ({ Transactional: () => () => undefined }))
-jest.mock('@otl/prisma-client', () => ({
-  CustomblockRepository: class {},
-  LectureRepository: class {},
-  SemesterRepository: class {},
-  TimetableRepository: class {},
-}), { virtual: true })
+jest.mock(
+  '@otl/prisma-client',
+  () => ({
+    CustomblockRepository: class {},
+    LectureRepository: class {},
+    SemesterRepository: class {},
+    TimetableRepository: class {},
+  }),
+  { virtual: true },
+)
 jest.mock('@otl/common/logger/logger', () => ({ __esModule: true, default: { error: jest.fn() } }))
 
 const user = { id: 7 } as session_userprofile
@@ -42,11 +46,13 @@ function lecture(id: number, day = 0, begin = 540, end = 600): ELecture.Details 
     subject_department: { id: 1, name: '학과', name_en: 'Department' },
     subject_lecture_professors: [],
     subject_examtime: [],
-    subject_classtime: [{
-      day,
-      begin: new Date(Date.UTC(1970, 0, 1, 0, begin)),
-      end: new Date(Date.UTC(1970, 0, 1, 0, end)),
-    }],
+    subject_classtime: [
+      {
+        day,
+        begin: new Date(Date.UTC(1970, 0, 1, 0, begin)),
+        end: new Date(Date.UTC(1970, 0, 1, 0, end)),
+      },
+    ],
   } as unknown as ELecture.Details
 }
 
@@ -81,7 +87,11 @@ function setup(current = timetable()) {
     getLecturesWithClassTimes: jest.fn().mockResolvedValue([]),
   }
   const blocks = {
-    getCustomblocksList: jest.fn().mockResolvedValue(current.timetable_timetable_customblocks.map(({ block_custom_blocks }) => block_custom_blocks)),
+    getCustomblocksList: jest
+      .fn()
+      .mockResolvedValue(
+        current.timetable_timetable_customblocks.map(({ block_custom_blocks }) => block_custom_blocks),
+      ),
     createCustomblock: jest.fn().mockImplementation(async (data) => ({ id: 100, ...data })),
     addCustomblockToTimetable: jest.fn().mockResolvedValue(undefined),
     removeCustomblockFromTimetable: jest.fn().mockResolvedValue(undefined),
@@ -104,14 +114,17 @@ describe('Timetable PATCH version routing', () => {
     const legacy = jest.spyOn(service, 'updateTimetableItemsForBuddyMigration')
     const current = jest.spyOn(service, 'updateTimetableItems')
     const controller = new TimetablesControllerV2(service)
-    const body: ITimetableV2.UpdateItemsReqDtoV1 | ITimetableV2.UpdateItemsReqDtoV2 = version === 1
-      ? { changes: [{ op: 'update', kind: 'custom', id: block.id, data: { place: block.place } }] }
-      : { ...empty, updates: { customBlocks: [{ id: block.id, place: block.place }] } }
+    const body: ITimetableV2.UpdateItemsReqDtoV1 | ITimetableV2.UpdateItemsReqDtoV2 =
+      version === 1
+        ? { changes: [{ op: 'update', kind: 'custom', id: block.id, data: { place: block.place } }] }
+        : { ...empty, updates: { customBlocks: [{ id: block.id, place: block.place }] } }
     const updated = { ...block, times: [{ day: block.day, begin: block.begin, end: block.end }] }
 
-    await expect(controller.updateTimetableItems(user, 42, body, 'en')).resolves.toEqual(version === 1
-      ? { timetableItems: [{ kind: 'custom', data: updated }], results: [{ index: 0, kind: 'custom', id: block.id }] }
-      : { lectures: [], customBlocks: [updated] })
+    await expect(controller.updateTimetableItems(user, 42, body, 'en')).resolves.toEqual(
+      version === 1
+        ? { timetableItems: [{ kind: 'custom', data: updated }], results: [{ index: 0, kind: 'custom', id: block.id }] }
+        : { lectures: [], customBlocks: [updated] },
+    )
     const [called, unused] = version === 1 ? [legacy, current] : [current, legacy]
     expect(called).toHaveBeenCalledTimes(1)
     expect(called).toHaveBeenCalledWith(user, body, 42, 'en')
@@ -120,6 +133,33 @@ describe('Timetable PATCH version routing', () => {
 })
 
 describe('TimetablesServiceV2 unified items', () => {
+  it.each([
+    { begin: 540, end: 615 },
+    { begin: 555, end: 645 },
+    { begin: 552, end: 553 },
+  ])('preserves lecture minutes $begin–$end on add and reload', async ({ begin, end }) => {
+    const current = timetable([], [])
+    const { service, repo } = setup(current)
+    const added = lecture(14, 0, begin, end)
+    repo.getLecturesByIds.mockResolvedValue([added])
+    repo.getTimeTableWithItemsById.mockResolvedValueOnce(current).mockResolvedValue(timetable([added], []))
+
+    const updated = await service.updateTimetableItems(
+      user,
+      {
+        ...empty,
+        adds: { lectureIds: [added.id], customBlocks: [] },
+      },
+      42,
+      'en',
+    )
+    const reloaded = await service.getTimetable(42, user, 'en')
+
+    for (const result of [updated, reloaded]) {
+      expect(result.lectures[0].classes).toMatchObject([{ day: 0, begin, end }])
+    }
+  })
+
   it('writes a mixed V2 batch in delete, update, add order and returns the full timetable', async () => {
     const deletedBlock = { ...block, id: 12, day: 1 }
     const untouched = { ...block, id: 13, day: 2 }
@@ -134,14 +174,22 @@ describe('TimetablesServiceV2 unified items', () => {
       .mockResolvedValueOnce(current)
       .mockResolvedValueOnce(timetable([addedLecture, lecture(15, 6)], [untouched, moved, added]))
 
-    await expect(service.updateTimetableItems(user, {
-      adds: { lectureIds: [14], customBlocks: [{ ...addedInput, id: deletedBlock.id }] },
-      deletes: { lectureIds: [12], customBlockIds: [12] },
-      updates: { customBlocks: [{ id: block.id, day: 1 }] },
-    }, 42, 'en')).resolves.toEqual({
+    await expect(
+      service.updateTimetableItems(
+        user,
+        {
+          adds: { lectureIds: [14], customBlocks: [{ ...addedInput, id: deletedBlock.id }] },
+          deletes: { lectureIds: [12], customBlockIds: [12] },
+          updates: { customBlocks: [{ id: block.id, day: 1 }] },
+        },
+        42,
+        'en',
+      ),
+    ).resolves.toEqual({
       lectures: [expect.objectContaining({ id: 14 }), expect.objectContaining({ id: 15 })],
       customBlocks: [untouched, moved, added].map((data) => ({
-        ...data, times: [{ day: data.day, begin: data.begin, end: data.end }],
+        ...data,
+        times: [{ day: data.day, begin: data.begin, end: data.end }],
       })),
     })
 
@@ -165,12 +213,31 @@ describe('TimetablesServiceV2 unified items', () => {
     const second = { ...block, id: 12, day: 1 }
     const current = timetable([], [block, second])
     const { service, repo, blocks } = setup(current)
-    repo.getTimeTableWithItemsById
-      .mockResolvedValueOnce(current)
-      .mockResolvedValueOnce(timetable([], [{ ...block, day: 1 }, { ...second, day: 0 }]))
-    await expect(service.updateTimetableItems(user, {
-      ...empty, updates: { customBlocks: [{ id: 12, day: 0 }, { id: 11, day: 1 }] },
-    }, 42, 'en')).resolves.toEqual({
+    repo.getTimeTableWithItemsById.mockResolvedValueOnce(current).mockResolvedValueOnce(
+      timetable(
+        [],
+        [
+          { ...block, day: 1 },
+          { ...second, day: 0 },
+        ],
+      ),
+    )
+    await expect(
+      service.updateTimetableItems(
+        user,
+        {
+          ...empty,
+          updates: {
+            customBlocks: [
+              { id: 12, day: 0 },
+              { id: 11, day: 1 },
+            ],
+          },
+        },
+        42,
+        'en',
+      ),
+    ).resolves.toEqual({
       lectures: [],
       customBlocks: expect.arrayContaining([
         { ...second, day: 0, times: [{ day: 0, begin: 540, end: 600 }] },
@@ -182,25 +249,59 @@ describe('TimetablesServiceV2 unified items', () => {
 
   it('rejects a V2 batch with a later missing custom block before writing earlier edits', async () => {
     const { service, blocks } = setup()
-    await expect(service.updateTimetableItems(user, {
-      ...empty, updates: { customBlocks: [{ id: 11, place: 'Changed' }, { id: 99, place: 'Missing' }] },
-    }, 42, 'en')).rejects.toBeInstanceOf(NotFoundException)
+    await expect(
+      service.updateTimetableItems(
+        user,
+        {
+          ...empty,
+          updates: {
+            customBlocks: [
+              { id: 11, place: 'Changed' },
+              { id: 99, place: 'Missing' },
+            ],
+          },
+        },
+        42,
+        'en',
+      ),
+    ).rejects.toBeInstanceOf(NotFoundException)
     expect(blocks.updateCustomblock).not.toHaveBeenCalled()
   })
 
   it('rejects a V2 batch with a later lecture collision before writing earlier edits', async () => {
     const { service, blocks } = setup(timetable([lecture(20, 2)], [block, { ...block, id: 12, day: 1 }]))
-    await expect(service.updateTimetableItems(user, {
-      ...empty, updates: { customBlocks: [{ id: 11, place: 'Changed' }, { id: 12, day: 2 }] },
-    }, 42, 'en')).rejects.toBeInstanceOf(ConflictException)
+    await expect(
+      service.updateTimetableItems(
+        user,
+        {
+          ...empty,
+          updates: {
+            customBlocks: [
+              { id: 11, place: 'Changed' },
+              { id: 12, day: 2 },
+            ],
+          },
+        },
+        42,
+        'en',
+      ),
+    ).rejects.toBeInstanceOf(ConflictException)
     expect(blocks.updateCustomblock).not.toHaveBeenCalled()
   })
 
   it('rejects V2 custom-block edits to another user’s timetable', async () => {
     const { service, blocks } = setup({ ...timetable(), user_id: 8 })
-    await expect(service.updateTimetableItems(user, {
-      ...empty, updates: { customBlocks: [{ id: 11, block_name: 'Renamed' }] },
-    }, 42, 'en')).rejects.toBeInstanceOf(ForbiddenException)
+    await expect(
+      service.updateTimetableItems(
+        user,
+        {
+          ...empty,
+          updates: { customBlocks: [{ id: 11, block_name: 'Renamed' }] },
+        },
+        42,
+        'en',
+      ),
+    ).rejects.toBeInstanceOf(ForbiddenException)
     expect(blocks.updateCustomblock).not.toHaveBeenCalled()
   })
 
@@ -208,15 +309,20 @@ describe('TimetablesServiceV2 unified items', () => {
     const { service, repo, blocks, mq } = setup(timetable([lecture(11)], [block, { ...block, id: 12, day: 1 }]))
     repo.getLecturesByIds.mockResolvedValue([lecture(13, 2)])
     const addedBlock = { ...customInput, day: 3 }
-    const result = await service.updateTimetableItemsForBuddyMigration(user, {
-      changes: [
-        { op: 'add', kind: 'lecture', lectureId: 13 },
-        { op: 'add', kind: 'custom', data: addedBlock },
-        { op: 'remove', kind: 'lecture', id: 11 },
-        { op: 'remove', kind: 'custom', id: 11 },
-        { op: 'update', kind: 'custom', id: 12, data: { day: 4 } },
-      ],
-    }, 42, 'en')
+    const result = await service.updateTimetableItemsForBuddyMigration(
+      user,
+      {
+        changes: [
+          { op: 'add', kind: 'lecture', lectureId: 13 },
+          { op: 'add', kind: 'custom', data: addedBlock },
+          { op: 'remove', kind: 'lecture', id: 11 },
+          { op: 'remove', kind: 'custom', id: 11 },
+          { op: 'update', kind: 'custom', id: 12, data: { day: 4 } },
+        ],
+      },
+      42,
+      'en',
+    )
 
     expect(repo.getLecturesByIds).toHaveBeenCalledWith([13])
     expect(repo.addLectureToTimetable).toHaveBeenCalledWith(42, 13)
@@ -237,12 +343,17 @@ describe('TimetablesServiceV2 unified items', () => {
 
   it('checks collisions against the final state when a batch replaces a lecture with a block', async () => {
     const { service, repo, blocks } = setup(timetable([lecture(11)], []))
-    const result = await service.updateTimetableItemsForBuddyMigration(user, {
-      changes: [
-        { op: 'add', kind: 'custom', data: customInput },
-        { op: 'remove', kind: 'lecture', id: 11 },
-      ],
-    }, 42, 'en')
+    const result = await service.updateTimetableItemsForBuddyMigration(
+      user,
+      {
+        changes: [
+          { op: 'add', kind: 'custom', data: customInput },
+          { op: 'remove', kind: 'lecture', id: 11 },
+        ],
+      },
+      42,
+      'en',
+    )
 
     expect(repo.removeLectureFromTimetable).toHaveBeenCalledWith(42, 11)
     expect(blocks.addCustomblockToTimetable).toHaveBeenCalledWith(42, 100)
@@ -254,12 +365,17 @@ describe('TimetablesServiceV2 unified items', () => {
 
   it('distinguishes a lecture and a custom block that have the same numeric ID', async () => {
     const { service, repo, blocks } = setup(timetable([lecture(11)]))
-    await service.updateTimetableItemsForBuddyMigration(user, {
-      changes: [
-        { op: 'remove', kind: 'lecture', id: 11 },
-        { op: 'remove', kind: 'custom', id: 11 },
-      ],
-    }, 42, 'en')
+    await service.updateTimetableItemsForBuddyMigration(
+      user,
+      {
+        changes: [
+          { op: 'remove', kind: 'lecture', id: 11 },
+          { op: 'remove', kind: 'custom', id: 11 },
+        ],
+      },
+      42,
+      'en',
+    )
 
     expect(repo.removeLectureFromTimetable).toHaveBeenCalledWith(42, 11)
     expect(blocks.removeCustomblockFromTimetable).toHaveBeenCalledWith(42, 11)
@@ -267,9 +383,14 @@ describe('TimetablesServiceV2 unified items', () => {
 
   it('allows a metadata edit despite an existing lecture/block overlap', async () => {
     const { service, blocks } = setup(timetable([lecture(11)]))
-    await service.updateTimetableItemsForBuddyMigration(user, {
-      changes: [{ op: 'update', kind: 'custom', id: 11, data: { block_name: 'Renamed' } }],
-    }, 42, 'en')
+    await service.updateTimetableItemsForBuddyMigration(
+      user,
+      {
+        changes: [{ op: 'update', kind: 'custom', id: 11, data: { block_name: 'Renamed' } }],
+      },
+      42,
+      'en',
+    )
 
     expect(blocks.updateCustomblock).toHaveBeenCalledWith(11, expect.objectContaining({ block_name: 'Renamed' }))
   })
@@ -277,39 +398,58 @@ describe('TimetablesServiceV2 unified items', () => {
   it.each(['lecture', 'custom'] as const)('rejects a new %s overlapping the other kind before writes', async (kind) => {
     const { service, repo, blocks } = setup(kind === 'lecture' ? timetable() : timetable([lecture(12)], []))
     repo.getLecturesByIds.mockResolvedValue([lecture(12)])
-    const change = kind === 'lecture'
-      ? { op: 'add' as const, kind, lectureId: 12 }
-      : { op: 'add' as const, kind, data: customInput }
+    const change =
+      kind === 'lecture' ? { op: 'add' as const, kind, lectureId: 12 } : { op: 'add' as const, kind, data: customInput }
 
-    await expect(service.updateTimetableItemsForBuddyMigration(user, { changes: [change] }, 42, 'en'))
-      .rejects.toBeInstanceOf(ConflictException)
+    await expect(
+      service.updateTimetableItemsForBuddyMigration(user, { changes: [change] }, 42, 'en'),
+    ).rejects.toBeInstanceOf(ConflictException)
     expect(repo.addLectureToTimetable).not.toHaveBeenCalled()
     expect(blocks.createCustomblock).not.toHaveBeenCalled()
   })
 
   it('allows unrelated additions while keeping a legacy overlap', async () => {
     const { service, blocks } = setup(timetable([lecture(12)]))
-    await service.updateTimetableItemsForBuddyMigration(user, {
-      changes: [{ op: 'add', kind: 'custom', data: { ...customInput, day: 1 } }],
-    }, 42, 'en')
+    await service.updateTimetableItemsForBuddyMigration(
+      user,
+      {
+        changes: [{ op: 'add', kind: 'custom', data: { ...customInput, day: 1 } }],
+      },
+      42,
+      'en',
+    )
 
     expect(blocks.createCustomblock).toHaveBeenCalledTimes(1)
   })
 
   it('rejects edits to another user’s timetable', async () => {
     const { service, blocks } = setup({ ...timetable(), user_id: 8 })
-    await expect(service.updateTimetableItemsForBuddyMigration(user, {
-      changes: [{ op: 'remove', kind: 'custom', id: 11 }],
-    }, 42, 'en')).rejects.toBeInstanceOf(ForbiddenException)
+    await expect(
+      service.updateTimetableItemsForBuddyMigration(
+        user,
+        {
+          changes: [{ op: 'remove', kind: 'custom', id: 11 }],
+        },
+        42,
+        'en',
+      ),
+    ).rejects.toBeInstanceOf(ForbiddenException)
     expect(blocks.removeCustomblockFromTimetable).not.toHaveBeenCalled()
   })
 
   it('rejects lectures from another semester', async () => {
     const { service, repo } = setup(timetable([], []))
     repo.getLecturesByIds.mockResolvedValue([{ ...lecture(12), semester: 1 }])
-    await expect(service.updateTimetableItemsForBuddyMigration(user, {
-      changes: [{ op: 'add', kind: 'lecture', lectureId: 12 }],
-    }, 42, 'en')).rejects.toBeInstanceOf(BadRequestException)
+    await expect(
+      service.updateTimetableItemsForBuddyMigration(
+        user,
+        {
+          changes: [{ op: 'add', kind: 'lecture', lectureId: 12 }],
+        },
+        42,
+        'en',
+      ),
+    ).rejects.toBeInstanceOf(BadRequestException)
     expect(repo.addLectureToTimetable).not.toHaveBeenCalled()
   })
 })
@@ -317,8 +457,7 @@ describe('TimetablesServiceV2 unified items', () => {
 describe('TimetablesServiceV2 clone compatibility', () => {
   it('clones overlapping contents using new custom block rows without selecting it for home', async () => {
     const { service, repo, blocks } = setup(timetable([lecture(11)]))
-    await expect(service.createTimetable(user, { ...term, sourceTimetableId: 42 }, 'en'))
-      .resolves.toEqual({ id: 43 })
+    await expect(service.createTimetable(user, { ...term, sourceTimetableId: 42 }, 'en')).resolves.toEqual({ id: 43 })
     expect(blocks.createCustomblock).toHaveBeenCalledWith({ ...customInput, times: [{ day: 0, begin: 540, end: 600 }] })
     expect(blocks.addCustomblockToTimetable).toHaveBeenCalledWith(43, 100)
     expect(blocks.addCustomblockToTimetable).not.toHaveBeenCalledWith(43, 11)
@@ -331,10 +470,7 @@ describe('TimetablesServiceV2 clone compatibility', () => {
     expect(blocks.createCustomblock).not.toHaveBeenCalled()
   })
 
-  it.each([
-    { user_id: 8 },
-    { semester: 1 },
-  ])('rejects cloning an inaccessible source: %o', async (override) => {
+  it.each([{ user_id: 8 }, { semester: 1 }])('rejects cloning an inaccessible source: %o', async (override) => {
     const { service, repo } = setup({ ...timetable(), ...override })
     await expect(service.createTimetable(user, { ...term, sourceTimetableId: 42 }, 'en')).rejects.toThrow()
     expect(repo.createTimetable).not.toHaveBeenCalled()
@@ -342,8 +478,9 @@ describe('TimetablesServiceV2 clone compatibility', () => {
 
   it('rejects ambiguous clone and lecture-list arguments', async () => {
     const { service, repo } = setup()
-    await expect(service.createTimetable(user, { ...term, sourceTimetableId: 42, lectureIds: [] }, 'en'))
-      .rejects.toBeInstanceOf(BadRequestException)
+    await expect(
+      service.createTimetable(user, { ...term, sourceTimetableId: 42, lectureIds: [] }, 'en'),
+    ).rejects.toBeInstanceOf(BadRequestException)
     expect(repo.createTimetable).not.toHaveBeenCalled()
   })
 })
@@ -379,7 +516,10 @@ describe('TimetablesServiceV2 home selection', () => {
   it('changes only the requested user/semester selection and returns metadata without reading contents', async () => {
     const { service, repo, lectures } = setup()
     await expect(service.setHomeTimetable(user, { ...term, timetableId: 42 })).resolves.toEqual({
-      ...term, timetableId: 42, timetableType: 'timetable', name: 'Saved',
+      ...term,
+      timetableId: 42,
+      timetableType: 'timetable',
+      name: 'Saved',
     })
     expect(repo.setHomeTimetable).toHaveBeenCalledWith(user.id, term.year, term.semester, 42)
     expect(repo.getHomeTimetable).not.toHaveBeenCalled()
@@ -388,38 +528,59 @@ describe('TimetablesServiceV2 home selection', () => {
   })
 })
 
-
 describe('multi-time custom blocks', () => {
-  it.each(['v1 items', 'v2 items', 'custom block'])('accepts the reported two-day block update through %s and rejects a new Tuesday conflict', async (endpoint) => {
-    const data = {
-      block_name: 'dsa', place: 'da', day: 0, begin: 1080, end: 1290,
-      times: [{ day: 0, begin: 1080, end: 1290 }, { day: 1, begin: 1080, end: 1290 }],
-    }
-    const original = { ...data, id: 4, times: [data.times[0]] }
-    const patch = (service: TimetablesServiceV2) => {
-      if (endpoint === 'v1 items') return service.updateTimetableItemsForBuddyMigration(user, {
-        changes: [{ op: 'update', kind: 'custom', id: 4, data }],
-      }, 42, 'en')
-      if (endpoint === 'v2 items') return service.updateTimetableItems(user, {
-        ...empty, updates: { customBlocks: [{ id: 4, ...data }] },
-      }, 42, 'en')
-      return service.updateCustomblock(42, 4, data, user)
-    }
-    for (const hasTuesdayConflict of [false, true]) {
-      const classes = [lecture(12, 0, 1080, 1290), ...(hasTuesdayConflict ? [lecture(13, 1, 1200, 1260)] : [])]
-      const current = timetable(classes, [original])
-      const { service, repo, blocks } = setup(current)
-      repo.getLecturesWithClassTimes.mockResolvedValue(current.timetable_timetable_lectures)
-      if (hasTuesdayConflict) {
-        await expect(patch(service)).rejects.toBeInstanceOf(ConflictException)
-        expect(blocks.updateCustomblock).not.toHaveBeenCalled()
+  it.each(['v1 items', 'v2 items', 'custom block'])(
+    'accepts the reported two-day block update through %s and rejects a new Tuesday conflict',
+    async (endpoint) => {
+      const data = {
+        block_name: 'dsa',
+        place: 'da',
+        day: 0,
+        begin: 1080,
+        end: 1290,
+        times: [
+          { day: 0, begin: 1080, end: 1290 },
+          { day: 1, begin: 1080, end: 1290 },
+        ],
       }
-      else {
-        await expect(patch(service)).resolves.toBeDefined()
-        expect(blocks.updateCustomblock).toHaveBeenCalledWith(4, data)
+      const original = { ...data, id: 4, times: [data.times[0]] }
+      const patch = (service: TimetablesServiceV2) => {
+        if (endpoint === 'v1 items')
+          return service.updateTimetableItemsForBuddyMigration(
+            user,
+            {
+              changes: [{ op: 'update', kind: 'custom', id: 4, data }],
+            },
+            42,
+            'en',
+          )
+        if (endpoint === 'v2 items')
+          return service.updateTimetableItems(
+            user,
+            {
+              ...empty,
+              updates: { customBlocks: [{ id: 4, ...data }] },
+            },
+            42,
+            'en',
+          )
+        return service.updateCustomblock(42, 4, data, user)
       }
-    }
-  })
+      for (const hasTuesdayConflict of [false, true]) {
+        const classes = [lecture(12, 0, 1080, 1290), ...(hasTuesdayConflict ? [lecture(13, 1, 1200, 1260)] : [])]
+        const current = timetable(classes, [original])
+        const { service, repo, blocks } = setup(current)
+        repo.getLecturesWithClassTimes.mockResolvedValue(current.timetable_timetable_lectures)
+        if (hasTuesdayConflict) {
+          await expect(patch(service)).rejects.toBeInstanceOf(ConflictException)
+          expect(blocks.updateCustomblock).not.toHaveBeenCalled()
+        } else {
+          await expect(patch(service)).resolves.toBeDefined()
+          expect(blocks.updateCustomblock).toHaveBeenCalledWith(4, data)
+        }
+      }
+    },
+  )
 
   it('preserves an old overlap but rejects new collisions through the standalone v1 service', async () => {
     const retained = { day: block.day, begin: block.begin, end: block.end }
@@ -434,32 +595,52 @@ describe('multi-time custom blocks', () => {
       blocks as unknown as CustomblockRepository,
       mq,
     )
-    await expect(service.updateCustomblock(42, block.id, { times: [retained, appended] }, user))
-      .resolves.toEqual({ ...block, times: [retained, appended] })
+    await expect(service.updateCustomblock(42, block.id, { times: [retained, appended] }, user)).resolves.toEqual({
+      ...block,
+      times: [retained, appended],
+    })
     for (const times of [
       [{ ...retained, begin: 570 }, appended],
       [retained, { ...appended, day: 2 }],
     ]) {
       await expect(service.updateCustomblock(42, block.id, { times }, user)).rejects.toBeInstanceOf(ConflictException)
     }
-    await expect(service.updateCustomblock(42, block.id, { times: [retained, { ...retained, begin: 570 }] }, user))
-      .rejects.toBeInstanceOf(BadRequestException)
+    await expect(
+      service.updateCustomblock(42, block.id, { times: [retained, { ...retained, begin: 570 }] }, user),
+    ).rejects.toBeInstanceOf(BadRequestException)
     expect(blocks.updateCustomblock).toHaveBeenCalledTimes(1)
   })
 
-  const times = [{ day: 0, begin: 540, end: 600 }, { day: 2, begin: 720, end: 780 }]
+  const times = [
+    { day: 0, begin: 540, end: 600 },
+    { day: 2, begin: 720, end: 780 },
+  ]
   const grouped = { ...block, times }
 
   it('checks every occurrence when adding either a lecture or a custom block', async () => {
     const custom = setup(timetable([lecture(9, 2, 720, 780)], []))
-    await expect(custom.service.updateTimetableItemsForBuddyMigration(user, {
-      changes: [{ op: 'add', kind: 'custom', data: { block_name: 'Study', place: '', times } }],
-    }, 42, 'en')).rejects.toBeInstanceOf(ConflictException)
+    await expect(
+      custom.service.updateTimetableItemsForBuddyMigration(
+        user,
+        {
+          changes: [{ op: 'add', kind: 'custom', data: { block_name: 'Study', place: '', times } }],
+        },
+        42,
+        'en',
+      ),
+    ).rejects.toBeInstanceOf(ConflictException)
     const nextLecture = setup(timetable([], [grouped]))
     nextLecture.repo.getLecturesByIds.mockResolvedValue([lecture(9, 2, 720, 780)])
-    await expect(nextLecture.service.updateTimetableItemsForBuddyMigration(user, {
-      changes: [{ op: 'add', kind: 'lecture', lectureId: 9 }],
-    }, 42, 'en')).rejects.toBeInstanceOf(ConflictException)
+    await expect(
+      nextLecture.service.updateTimetableItemsForBuddyMigration(
+        user,
+        {
+          changes: [{ op: 'add', kind: 'lecture', lectureId: 9 }],
+        },
+        42,
+        'en',
+      ),
+    ).rejects.toBeInstanceOf(ConflictException)
     expect(custom.blocks.createCustomblock).not.toHaveBeenCalled()
     expect(nextLecture.repo.addLectureToTimetable).not.toHaveBeenCalled()
   })
@@ -470,22 +651,34 @@ describe('multi-time custom blocks', () => {
     expect(blocks.updateCustomblock).toHaveBeenLastCalledWith(block.id, { block_name: 'Renamed', times })
     await service.updateCustomblock(42, block.id, { begin: 570 }, user)
     expect(blocks.updateCustomblock).toHaveBeenLastCalledWith(block.id, {
-      begin: 570, times: [{ ...times[0], begin: 570 }, times[1]],
+      begin: 570,
+      times: [{ ...times[0], begin: 570 }, times[1]],
     })
   })
 
   it('rejects a legacy first-time edit overlapping another occurrence in the same block', async () => {
     const sameDay = { ...grouped, times: [times[0], { ...times[1], day: 0 }] }
     const { service, blocks } = setup(timetable([], [sameDay]))
-    await expect(service.updateCustomblock(42, block.id, { end: 750 }, user)).rejects.toBeInstanceOf(BadRequestException)
+    await expect(service.updateCustomblock(42, block.id, { end: 750 }, user)).rejects.toBeInstanceOf(
+      BadRequestException,
+    )
     expect(blocks.updateCustomblock).not.toHaveBeenCalled()
   })
 
   it('checks a replacement second occurrence against other blocks', async () => {
     const { service, blocks } = setup(timetable([], [grouped, { ...block, id: 12, day: 4 }]))
-    await expect(service.updateTimetableItemsForBuddyMigration(user, {
-      changes: [{ op: 'update', kind: 'custom', id: block.id, data: { times: [times[0], { ...times[0], day: 4 }] } }],
-    }, 42, 'en')).rejects.toBeInstanceOf(ConflictException)
+    await expect(
+      service.updateTimetableItemsForBuddyMigration(
+        user,
+        {
+          changes: [
+            { op: 'update', kind: 'custom', id: block.id, data: { times: [times[0], { ...times[0], day: 4 }] } },
+          ],
+        },
+        42,
+        'en',
+      ),
+    ).rejects.toBeInstanceOf(ConflictException)
     expect(blocks.updateCustomblock).not.toHaveBeenCalled()
   })
 
@@ -498,21 +691,30 @@ describe('multi-time custom blocks', () => {
   })
 })
 
-
 describe('friend sharing selection', () => {
   it('defaults to enrollment and switches shared source independently of home selection', async () => {
     const { service, repo, lectures } = setup()
     await expect(service.getSharedTimetable(user, term, 'en')).resolves.toMatchObject({
-      ...term, timetableId: null, timetableType: 'scholar', lectures: [{ id: 9 }], customBlocks: [],
+      ...term,
+      timetableId: null,
+      timetableType: 'scholar',
+      lectures: [{ id: 9 }],
+      customBlocks: [],
     })
     repo.getSharedTimetableForSemester.mockClear()
     lectures.getTakenLecturesBySemester.mockClear()
     await expect(service.setSharedTimetable(user, { ...term, timetableId: 42 }, 'en')).resolves.toEqual({
-      ...term, timetableId: 42, timetableType: 'timetable', name: 'Saved',
+      ...term,
+      timetableId: 42,
+      timetableType: 'timetable',
+      name: 'Saved',
     })
     expect(repo.setSharedTimetableSelection).toHaveBeenCalledWith(user.id, 2026, 3, 42)
     await expect(service.setSharedTimetable(user, { ...term, timetableId: null }, 'en')).resolves.toEqual({
-      ...term, timetableId: null, timetableType: 'scholar', name: 'Enrolled timetable',
+      ...term,
+      timetableId: null,
+      timetableType: 'scholar',
+      name: 'Enrolled timetable',
     })
     expect(repo.setSharedTimetableSelection).toHaveBeenLastCalledWith(user.id, 2026, 3, null)
     expect(repo.setHomeTimetable).not.toHaveBeenCalled()
