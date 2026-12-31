@@ -93,4 +93,22 @@ describe('CoursesServiceV2.getCourses', () => {
     expect(courseRepository.getOpenCourseIds).not.toHaveBeenCalled()
     expect(result.courses.every(({ open }) => !open)).toBe(true)
   })
+
+  it('passes the current semester to the repository for mostInDemand ordering', async () => {
+    const { service, courseRepository } = setup([], [], { year: 2026, semester: 3 })
+
+    await service.getCourses({ order: 'mostInDemand' } as any, null, 'ko')
+
+    const args = courseRepository.getCourses.mock.calls[0]
+    expect(args[6]).toBe('mostInDemand')
+    expect(args[9]).toEqual({ year: 2026, semester: 3 })
+  })
+
+  it('passes no semester when there is none', async () => {
+    const { service, courseRepository } = setup([], [], null)
+
+    await service.getCourses({ order: 'mostInDemand' } as any, null, 'ko')
+
+    expect(courseRepository.getCourses.mock.calls[0][9]).toBeUndefined()
+  })
 })

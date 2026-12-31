@@ -7,6 +7,47 @@ import { formatNewLectureCodeWithDot } from '@otl/prisma-client/common'
 import { ECourseV2 } from '../entities/ECourseV2'
 import { PrismaService } from '../prisma.service'
 
+/**
+ * 베이지안 보정 강도. 평균 점수짜리 가상 후기를 가중치 합 기준 이만큼 더해서 계산함.
+ * 후기 가중치는 (√좋아요 + 2) × 0.85^(경과 연수)라, 10 ≈ 좋아요 없는 올해 후기 5개.
+ */
+export const RATING_PRIOR_WEIGHT = 10
+
+type CurrentSemester = { year: number, semester: number }
+
+/**
+ * 점수 높은 순으로 id 정렬. 점수가 없는 id는 맨 뒤.
+ * 입력 순서(과목 코드 순)를 유지하는 stable sort라 동점이면 입력 순서를 따름.
+ */
+export function rankIdsByScore(ids: number[], scoreById: Map<number, number>): number[] {
+  return [...ids].sort((a, b) => {
+    const sa = scoreById.get(a)
+    const sb = scoreById.get(b)
+    if (sa === sb) return 0
+    if (sa === undefined) return 1
+    if (sb === undefined) return -1
+    return sb - sa
+  })
+}
+
+/**
+ * grade_sum·load_sum·speech_sum은 각각 Σ(가중치 × 점수 × 3)이므로
+ * 세 합을 더한 값 ÷ (9 × 가중치 합) = 세 점수 평균(0~5)의 가중평균.
+ */
+export function meanScore(scoreSum: number, weight: number): number {
+  return weight > 0 ? scoreSum / (9 * weight) : 0
+}
+
+/** (C × 전체 평균 + 과목 점수 합) / (C + 과목 가중치 합). 점수 합은 meanScore와 같은 단위(DB의 세 합을 더한 값) */
+export function bayesianRating(
+  scoreSum: number,
+  weight: number,
+  globalMean: number,
+  priorWeight: number = RATING_PRIOR_WEIGHT,
+): number {
+  return (priorWeight * globalMean + scoreSum / 9) / (priorWeight + weight)
+}
+
 @Injectable()
 export class CourseRepositoryV2 {
   constructor(private readonly prisma: PrismaService) {}
@@ -58,6 +99,7 @@ export class CourseRepositoryV2 {
     order: CourseOrderQuery | undefined,
     offset: number | undefined,
     limit: number | undefined,
+    currentSemester?: CurrentSemester, // mostInDemand 정렬에서만 사용
   ): Promise<{ queryResult: ECourseV2.BasicWithProfessors[], totalCount: number }> {
     const DEFAULT_LIMIT = 150
     const departmentFilter = this.departmentFilter(department)
@@ -75,16 +117,20 @@ export class CourseRepositoryV2 {
       levelFilter,
     ].filter((filter): filter is object => filter !== null)
 
-    if (order === 'studentCount') {
-      return this.getCoursesByStudentCount(filterList, offset ?? 0, limit ?? DEFAULT_LIMIT)
+    if (order === 'highestRated') {
+      return this.getCoursesRankedBy(filterList, offset ?? 0, limit ?? DEFAULT_LIMIT, (ids) => this.getRatingById(ids))
+    }
+    if (order === 'mostInDemand') {
+      return this.getCoursesRankedBy(filterList, offset ?? 0, limit ?? DEFAULT_LIMIT, (ids) => this.getDemandRateById(ids, currentSemester))
     }
 
+    // [과목 코드 순] (기본) 1) new_code 2) id
     const queryResult = await this.prisma.subject_course.findMany({
       select: ECourseV2.BasicWithProfessorsArgs.select,
       where: {
         AND: filterList,
       },
-      orderBy: this.courseOrderBy(order),
+      orderBy: this.codeOrderBy(),
       skip: offset ?? 0,
       take: limit ?? DEFAULT_LIMIT,
     })
@@ -99,33 +145,27 @@ export class CourseRepositoryV2 {
   }
 
   /**
-   * [수강자 많은 순]
+   * 계산된 점수가 높은 순으로 정렬. 점수가 없는 과목(후기 없음, 정원 정보 없음 등)은 맨 뒤.
+   * 점수가 같으면 과목 코드 순.
+   * Prisma는 계산식으로 orderBy를 못 하므로 id를 메모리에서 정렬한 뒤 요청한 페이지만 조회한다.
    */
-  // Prisma cannot order by SUM of a relation column, so rank course ids in memory and fetch only the requested page.
-  private async getCoursesByStudentCount(
+  private async getCoursesRankedBy(
     filterList: object[],
     offset: number,
     limit: number,
+    getScoreById: (courseIds: number[]) => Promise<Map<number, number>>,
   ): Promise<{ queryResult: ECourseV2.BasicWithProfessors[], totalCount: number }> {
-    // Already in code order, so the stable sort below keeps it as the tie-breaker.
+    // 이미 과목 코드 순이므로 아래 stable sort에서 동점 처리 기준이 됨
     const courseIds = (
       await this.prisma.subject_course.findMany({
         select: { id: true },
         where: { AND: filterList },
-        orderBy: this.courseOrderBy('code'),
+        orderBy: this.codeOrderBy(),
       })
     ).map((course) => course.id)
 
-    const studentCounts = await this.prisma.subject_lecture.groupBy({
-      by: ['course_id'],
-      where: { course_id: { in: courseIds }, deleted: false },
-      _sum: { num_people: true },
-    })
-    const studentCountById = new Map(studentCounts.map(({ course_id, _sum: sum }) => [course_id, sum.num_people ?? 0]))
-
-    const pageIds = [...courseIds]
-      .sort((a, b) => (studentCountById.get(b) ?? 0) - (studentCountById.get(a) ?? 0))
-      .slice(offset, offset + limit)
+    const scoreById = await getScoreById(courseIds)
+    const pageIds = rankIdsByScore(courseIds, scoreById).slice(offset, offset + limit)
 
     const courses = await this.prisma.subject_course.findMany({
       select: ECourseV2.BasicWithProfessorsArgs.select,
@@ -140,22 +180,82 @@ export class CourseRepositoryV2 {
   }
 
   /**
-   * [인기순]
-   * 1) review_total_weight 2) (new_code) 3) id
-   * 과목 사전은 new_code를, 시간표는 old_code를 기준으로 씀.
-   *
-   * [과목 코드 순]
-   * 1) new_code 2) id
-   * 기존 정렬 순서 유지
+   * [평점 높은 순]
+   * 평점 = 후기의 성적·널널·강의 점수 평균(0~5)을 후기 가중치로 가중평균한 값에 베이지안 보정을 적용.
+   * 후기가 적은 과목은 전체 평균 쪽으로 당겨져, 후기 몇 개로 상위를 차지하지 못하게 함.
+   * 후기가 없는 과목(review_total_weight = 0)은 점수 없음.
    */
-  private courseOrderBy(order?: CourseOrderQuery): Prisma.subject_courseOrderByWithRelationInput[] {
-    switch (order) {
-      case 'popular':
-        return [{ review_total_weight: 'desc' }, { new_code: 'asc' }, { id: 'asc' }]
-      case 'code':
-      default:
-        return [{ new_code: 'asc' }, { id: 'asc' }]
+  private async getRatingById(courseIds: number[]): Promise<Map<number, number>> {
+    const [courses, globalMean] = await Promise.all([
+      this.prisma.subject_course.findMany({
+        select: {
+          id: true,
+          grade_sum: true,
+          load_sum: true,
+          speech_sum: true,
+          review_total_weight: true,
+        },
+        where: { id: { in: courseIds }, review_total_weight: { gt: 0 } },
+      }),
+      this.getGlobalMeanRating(),
+    ])
+    return new Map(
+      courses.map((c) => [
+        c.id,
+        bayesianRating(c.grade_sum + c.load_sum + c.speech_sum, c.review_total_weight, globalMean),
+      ]),
+    )
+  }
+
+  /**
+   * 베이지안 보정 기준인 전체 평균 평점(0~5). 검색 조건과 무관하게 후기가 있는 전체 과목으로 계산.
+   * 과목·강의 정렬이 같은 기준을 쓰도록 공개.
+   */
+  public async getGlobalMeanRating(): Promise<number> {
+    const { _sum: sum } = await this.prisma.subject_course.aggregate({
+      where: { review_total_weight: { gt: 0 } },
+      _sum: {
+        grade_sum: true,
+        load_sum: true,
+        speech_sum: true,
+        review_total_weight: true,
+      },
+    })
+    return meanScore((sum.grade_sum ?? 0) + (sum.load_sum ?? 0) + (sum.speech_sum ?? 0), sum.review_total_weight ?? 0)
+  }
+
+  /**
+   * [인기 많은 순]
+   * 인기도 = 이번 학기 분반들의 (OTL 시간표에 담은 인원 합 / 정원 합).
+   * num_people은 실제 수강신청 인원이 아니라 OTL 시간표에 담은 사용자 수 (학사 동기화는 정원만 제공).
+   * 정원이 0인(제한 없는) 분반은 제외. 이번 학기에 개설되지 않았거나 정원 정보가 없는 과목은 점수 없음.
+   */
+  private async getDemandRateById(
+    courseIds: number[],
+    currentSemester: CurrentSemester | undefined,
+  ): Promise<Map<number, number>> {
+    if (!currentSemester) return new Map()
+    const sums = await this.prisma.subject_lecture.groupBy({
+      by: ['course_id'],
+      where: {
+        course_id: { in: courseIds },
+        year: currentSemester.year,
+        semester: currentSemester.semester,
+        deleted: false,
+        limit: { gt: 0 },
+      },
+      _sum: { num_people: true, limit: true },
+    })
+    const rateById = new Map<number, number>()
+    for (const { course_id, _sum: sum } of sums) {
+      const limitSum = sum.limit ?? 0
+      if (limitSum > 0) rateById.set(course_id, (sum.num_people ?? 0) / limitSum)
     }
+    return rateById
+  }
+
+  private codeOrderBy(): Prisma.subject_courseOrderByWithRelationInput[] {
+    return [{ new_code: 'asc' }, { id: 'asc' }]
   }
 
   public departmentFilter(department_ids?: number[]): object | null {
