@@ -9,6 +9,8 @@ import {
   Query,
   UseInterceptors,
 } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiClientVersions } from '@otl/server-nest/common/decorators/api-client-versions.decorator'
 import { GetUser } from '@otl/server-nest/common/decorators/get-user.decorator'
 import { Public } from '@otl/server-nest/common/decorators/skip-auth.decorator'
 import { ICourse, ILecture, IReview } from '@otl/server-nest/common/interfaces'
@@ -17,6 +19,8 @@ import { session_userprofile } from '@prisma/client'
 
 import { CoursesService } from './courses.service'
 
+@ApiTags('Courses')
+@ApiClientVersions('v1')
 @Controller('api/courses')
 export class CourseController {
   constructor(private readonly coursesService: CoursesService) {}

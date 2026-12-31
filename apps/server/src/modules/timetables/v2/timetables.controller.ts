@@ -1,6 +1,8 @@
 import {
   Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query,
 } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiClientVersions } from '@otl/server-nest/common/decorators/api-client-versions.decorator'
 import { GetLanguage, Language } from '@otl/server-nest/common/decorators/get-language.decorator'
 import { GetUser } from '@otl/server-nest/common/decorators/get-user.decorator'
 import { ICustomblock } from '@otl/server-nest/common/interfaces/ICustomblock'
@@ -9,6 +11,8 @@ import { session_userprofile } from '@prisma/client'
 
 import { TimetablesServiceV2 } from './timetables.service'
 
+@ApiTags('Timetables')
+@ApiClientVersions('v2')
 @Controller('/api/v2/timetables')
 export class TimetablesControllerV2 {
   constructor(private readonly timetablesService: TimetablesServiceV2) {}
@@ -77,6 +81,7 @@ export class TimetablesControllerV2 {
     return await this.timetablesService.setHomeTimetable(user, body)
   }
 
+  @ApiTags('Social')
   @Get('/shared')
   async getSharedTimetable(
     @Query() query: ITimetableV2.HomeTimetableReqDto,
@@ -86,8 +91,11 @@ export class TimetablesControllerV2 {
     return this.timetablesService.getSharedTimetable(user, query, language)
   }
 
+  @ApiTags('Social')
   @Get('/shared/semesters')
-  async getSharedTimetableSemesters(@GetUser() user: session_userprofile): Promise<ITimetableV2.SharedTimetableSemestersResDto> {
+  async getSharedTimetableSemesters(
+    @GetUser() user: session_userprofile,
+  ): Promise<ITimetableV2.SharedTimetableSemestersResDto> {
     return this.timetablesService.getSharedTimetableSemesters(user)
   }
 

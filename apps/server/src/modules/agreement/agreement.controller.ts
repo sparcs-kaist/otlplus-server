@@ -1,6 +1,8 @@
 import {
   Body, Controller, Get, Inject, Patch, Query,
 } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiClientVersions } from '@otl/server-nest/common/decorators/api-client-versions.decorator'
 import { GetUser } from '@otl/server-nest/common/decorators/get-user.decorator'
 import { IAgreement } from '@otl/server-nest/common/interfaces/IAgreement'
 import { AGREEMENT_IN_PORT, AgreementInPort } from '@otl/server-nest/modules/agreement/domain/agreement.in.port'
@@ -8,6 +10,8 @@ import { session_userprofile } from '@prisma/client'
 
 import { AgreementType } from '@otl/common/enum/agreement'
 
+@ApiTags('Account')
+@ApiClientVersions('v1')
 @Controller('agreement')
 export class AgreementController {
   constructor(

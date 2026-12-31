@@ -2,6 +2,8 @@ import { CacheInterceptor, CacheTTL } from '@nestjs/cache-manager'
 import {
   Controller, ExecutionContext, Get, Query, UseInterceptors,
 } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiClientVersions } from '@otl/server-nest/common/decorators/api-client-versions.decorator'
 import { GetUser } from '@otl/server-nest/common/decorators/get-user.decorator'
 import { IFeed } from '@otl/server-nest/common/interfaces'
 import { toJsonFeedDetails } from '@otl/server-nest/common/serializer/feeds.serializer'
@@ -9,6 +11,8 @@ import { session_userprofile } from '@prisma/client'
 
 import { FeedsService } from './feeds.service'
 
+@ApiTags('Social')
+@ApiClientVersions('v1')
 @Controller('api/users/:userId/feeds')
 export class FeedsController {
   constructor(private readonly feedsService: FeedsService) {}

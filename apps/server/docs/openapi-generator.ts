@@ -18,9 +18,45 @@ function normalizePath(p: string) {
 const HTTP_METHOD_DECORATORS = ['Get', 'Post', 'Put', 'Delete', 'Patch']
 const EXCLUDE_FILES = ['IAuth.ts', 'index.ts', 'validators.decorator.ts']
 const EXCLUDE_DIRS = ['volumes']
+const CLIENT_VERSION_TAGS: Record<string, string> = {
+  v1: 'V1 전체',
+  v2: 'V2 전체',
+  app: 'App 전용',
+  internal: 'Internal',
+}
+const OPENAPI_TAGS = [
+  { name: CLIENT_VERSION_TAGS.v1, description: 'v1 클라이언트가 사용하는 API' },
+  { name: CLIENT_VERSION_TAGS.v2, description: 'v2 클라이언트가 사용하는 API' },
+  { name: CLIENT_VERSION_TAGS.app, description: '앱 전용 API' },
+  { name: CLIENT_VERSION_TAGS.internal, description: '서버 운영 및 내부용 API' },
+  { name: 'Authentication', description: '로그인, 로그아웃, 세션 API' },
+  { name: 'Account', description: '사용자, 약관, 디바이스 API' },
+  { name: 'Courses', description: '교과목 API' },
+  { name: 'Lectures', description: '개설 강의 API' },
+  { name: 'Reviews', description: '강의 후기 API' },
+  { name: 'Academic', description: '학기, 학과, 일정, 트랙 API' },
+  { name: 'Timetables', description: '시간표 API' },
+  { name: 'Planners', description: '졸업플래너 API' },
+  { name: 'Social', description: 'Daily TF (친구/웬투밋) API' },
+  { name: 'Notifications', description: '알림 및 공지 API' },
+  { name: 'Operations', description: '상태 확인 및 데이터 동기화 API' },
+]
+const OPENAPI_TAG_NAMES = new Set(OPENAPI_TAGS.map(({ name }) => name))
 
 function hasPublicDecorator(decorators: Decorator[]): boolean {
   return decorators.some((dec) => dec.getName() === 'Public')
+}
+
+function getStringDecoratorArguments(decorators: Decorator[], decoratorName: string): string[] {
+  const decorator = decorators.find((dec) => dec.getName() === decoratorName)
+  if (!decorator) return []
+
+  return (
+    decorator
+      .getCallExpression()
+      ?.getArguments()
+      .flatMap((argument) => (argument.getKind() === SyntaxKind.StringLiteral ? [(argument as any).getLiteralValue()] : [])) ?? []
+  )
 }
 
 function isExcludedPath(filePath: string): boolean {
@@ -107,6 +143,7 @@ async function main() {
       version: '1.0.0',
       description: 'OTL PLUS main Server의 Swagger 문서입니다.',
     },
+    tags: OPENAPI_TAGS,
     paths: {},
     components: {
       schemas: {},
@@ -207,7 +244,12 @@ async function main() {
           const merged = { ...typed, ...validated }
           if (typed.items) merged.items = { ...validated.items, ...typed.items }
           if (Array.isArray(typed.type) && typed.type.includes('null')) {
-            properties[name] = { anyOf: [{ ...merged, type: validated.type ?? typed.type.find((type: string) => type !== 'null') }, { type: 'null' }] }
+            properties[name] = {
+              anyOf: [
+                { ...merged, type: validated.type ?? typed.type.find((type: string) => type !== 'null') },
+                { type: 'null' },
+              ],
+            }
           }
           else properties[name] = merged
         }
@@ -215,9 +257,11 @@ async function main() {
           ...typeSchema,
           ...validationSchema,
           properties,
-          required: typeSchema.required?.filter((name: string) => !validationSchema.properties?.[name]
-            || validationSchema.required?.includes(name)
-            || (Array.isArray(typeSchema.properties[name].type) && typeSchema.properties[name].type.includes('null'))),
+          required: typeSchema.required?.filter(
+            (name: string) => !validationSchema.properties?.[name]
+              || validationSchema.required?.includes(name)
+              || (Array.isArray(typeSchema.properties[name].type) && typeSchema.properties[name].type.includes('null')),
+          ),
         }
       }
       else classValidatorSchemas[schemaKey] = validationSchema
@@ -235,6 +279,8 @@ async function main() {
     for (const cls of classes) {
       const controllerDeco = cls.getDecorators().find((d) => d.getName() === 'Controller')
       if (!controllerDeco) continue
+      const controllerTags = getStringDecoratorArguments(cls.getDecorators(), 'ApiTags')
+      const controllerClientVersions = getStringDecoratorArguments(cls.getDecorators(), 'ApiClientVersions')
       const controllerArg = controllerDeco.getCallExpression()?.getArguments()[0]
       let basePath = ''
       if (controllerArg && controllerArg.getKind() === SyntaxKind.StringLiteral) {
@@ -294,9 +340,10 @@ async function main() {
             const variants = paramType.isUnion() ? paramType.getUnionTypes() : []
             bodyParams.push({
               name: param.getName(),
-              schema: variants.length > 0 && variants.every((type) => type.isClassOrInterface())
-                ? { oneOf: variants.map((type) => ({ $ref: `#/components/schemas/${type.getText(param)}` })) }
-                : { $ref: `#/components/schemas/${paramTypeName}` },
+              schema:
+                variants.length > 0 && variants.every((type) => type.isClassOrInterface())
+                  ? { oneOf: variants.map((type) => ({ $ref: `#/components/schemas/${type.getText(param)}` })) }
+                  : { $ref: `#/components/schemas/${paramTypeName}` },
               required: !param.isOptional(),
             })
           }
@@ -355,6 +402,27 @@ async function main() {
         const returnTypeName = returnType?.getText(method)
         // OpenAPI Operation
         const httpMethod = routeDecorator.getName().toLowerCase() as 'get' | 'post' | 'put' | 'delete' | 'patch'
+        const methodTags = getStringDecoratorArguments(method.getDecorators(), 'ApiTags')
+        const methodClientVersions = getStringDecoratorArguments(method.getDecorators(), 'ApiClientVersions')
+        const featureTags = methodTags.length > 0 ? methodTags : controllerTags
+        const clientVersions = methodClientVersions.length > 0 ? methodClientVersions : controllerClientVersions
+
+        if (featureTags.length === 0) {
+          throw new Error(`Swagger feature tag is missing: ${cls.getName()}.${method.getName()}`)
+        }
+        for (const tag of featureTags) {
+          if (!OPENAPI_TAG_NAMES.has(tag)) {
+            throw new Error(`Unknown Swagger feature tag '${tag}': ${cls.getName()}.${method.getName()}`)
+          }
+        }
+        if (clientVersions.length === 0) {
+          throw new Error(`Swagger client version is missing: ${cls.getName()}.${method.getName()}`)
+        }
+        const clientTags = clientVersions.map((version) => {
+          const tag = CLIENT_VERSION_TAGS[version]
+          if (!tag) throw new Error(`Unknown Swagger client version '${version}': ${cls.getName()}.${method.getName()}`)
+          return tag
+        })
 
         let schemaObject = {}
         if (
@@ -529,6 +597,7 @@ async function main() {
 
         const operation: OperationObject = {
           summary: `${cls.getName()}.${method.getName()}`,
+          tags: [...new Set([...clientTags, ...featureTags])],
           responses: {
             200: {
               description: 'OK',

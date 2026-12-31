@@ -1,6 +1,8 @@
 import {
   Body, Controller, Get, Post,
 } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiClientVersions } from '@otl/server-nest/common/decorators/api-client-versions.decorator'
 import { GetUser } from '@otl/server-nest/common/decorators/get-user.decorator'
 import { IDepartment, ISession, IUser } from '@otl/server-nest/common/interfaces'
 import { toJsonDepartment } from '@otl/server-nest/common/serializer/department.serializer'
@@ -10,6 +12,8 @@ import { session_userprofile } from '@prisma/client'
 import { DepartmentsService } from '../departments/departments.service'
 import { SessionService } from './session.service'
 
+@ApiTags('Authentication')
+@ApiClientVersions('v1')
 @Controller('session')
 export class SessionController {
   constructor(

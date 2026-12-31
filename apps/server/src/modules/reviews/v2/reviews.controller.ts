@@ -12,6 +12,8 @@ import {
   Query,
   Req,
 } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiClientVersions } from '@otl/server-nest/common/decorators/api-client-versions.decorator'
 import { GetLanguage, Language } from '@otl/server-nest/common/decorators/get-language.decorator'
 import { GetUser } from '@otl/server-nest/common/decorators/get-user.decorator'
 import { ReviewProhibited } from '@otl/server-nest/common/decorators/prohibit-review.decorator'
@@ -22,6 +24,8 @@ import { Request } from 'express'
 
 import { ReviewsServiceV2 } from './reviews.service'
 
+@ApiTags('Reviews')
+@ApiClientVersions('v2')
 @Controller('api/v2/reviews')
 export class ReviewsControllerV2 {
   constructor(private readonly reviewsV2Service: ReviewsServiceV2) {}

@@ -5,7 +5,7 @@ import { NestFactory } from '@nestjs/core'
 import * as Sentry from '@sentry/nestjs'
 import cookieParser from 'cookie-parser'
 import csrf from 'csurf'
-import { json } from 'express'
+import { json, Request, Response } from 'express'
 import session from 'express-session'
 import fs from 'fs'
 import { join } from 'path'
@@ -21,6 +21,7 @@ import {
 import { PrismaService } from '@otl/prisma-client'
 
 import { AppModule } from '../app.module'
+import { createSwaggerViews, SWAGGER_VIEWS } from '../common/swagger/swagger-document'
 import settings from '../settings'
 
 function initializeDB(prismaService: PrismaService) {
@@ -95,12 +96,25 @@ async function bootstrap() {
   const swaggerJsonPath = join(__dirname, '..', '..', 'docs', 'swagger.json')
   const swaggerDocument = JSON.parse(fs.readFileSync(swaggerJsonPath, 'utf-8'))
   if (process.env.NODE_ENV !== 'prod') {
+    const swaggerViews = createSwaggerViews(swaggerDocument)
+    for (const { key } of SWAGGER_VIEWS) {
+      app.use(`/api/docs/specs/${key}.json`, (_request: Request, response: Response) => {
+        response.json(swaggerViews[key])
+      })
+    }
     app.use(
       '/api/docs',
       swaggerUi.serve,
-      swaggerUi.setup(swaggerDocument, {
+      swaggerUi.setup(null, {
+        explorer: true,
         swaggerOptions: {
-          withCredentials: true,
+          'urls': SWAGGER_VIEWS.map(({ key, name }) => ({
+            name,
+            url: `/api/docs/specs/${key}.json`,
+          })),
+          'urls.primaryName': 'V2 전체',
+          'withCredentials': true,
+          'docExpansion': 'none',
         },
       }),
     )

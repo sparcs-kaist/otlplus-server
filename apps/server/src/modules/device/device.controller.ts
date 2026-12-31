@@ -1,6 +1,8 @@
 import {
   Body, Controller, Delete, Get, Inject, Patch, Post, Query,
 } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiClientVersions } from '@otl/server-nest/common/decorators/api-client-versions.decorator'
 import { GetUser } from '@otl/server-nest/common/decorators/get-user.decorator'
 import { IDevice } from '@otl/server-nest/common/interfaces/IDevice'
 import { DEVICE_IN_PORT, DeviceInPort } from '@otl/server-nest/modules/device/domain/device.in.port'
@@ -9,6 +11,8 @@ import { StatusCodes } from 'http-status-codes'
 import { getCurrentMethodName } from '@otl/common'
 import { UserException } from '@otl/common/exception/user.exception'
 
+@ApiTags('Account')
+@ApiClientVersions('app')
 @Controller('device')
 export class DeviceController {
   constructor(

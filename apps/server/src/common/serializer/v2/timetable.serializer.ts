@@ -81,8 +81,8 @@ export const toJsonTimetableV2WithLectures = (
         console.log('language', language)
         return language === 'en' ? temp.str_en : temp.str
       })(),
-      begin: getTimeNumeric(examtime.begin, false),
-      end: getTimeNumeric(examtime.end, false),
+      begin: getTimeNumeric(examtime.begin),
+      end: getTimeNumeric(examtime.end),
     })),
     classDuration: lecture.subject_lecture.num_classes,
     expDuration: lecture.subject_lecture.num_labs,
@@ -141,8 +141,8 @@ export const toJsonLectures = (lectures: ELecture.Details[], language: Language)
         const temp = toJsonExamtime(examtime)
         return language === 'en' ? temp.str_en : temp.str
       })(),
-      begin: getTimeNumeric(examtime.begin, false),
-      end: getTimeNumeric(examtime.end, false),
+      begin: getTimeNumeric(examtime.begin),
+      end: getTimeNumeric(examtime.end),
     })),
     classDuration: lecture.num_classes,
     expDuration: lecture.num_labs,

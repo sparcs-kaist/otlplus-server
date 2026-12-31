@@ -1,6 +1,8 @@
 import {
   Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Patch, Post, Query,
 } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiClientVersions } from '@otl/server-nest/common/decorators/api-client-versions.decorator'
 import { GetUser } from '@otl/server-nest/common/decorators/get-user.decorator'
 import { ReviewProhibited } from '@otl/server-nest/common/decorators/prohibit-review.decorator'
 import { Public } from '@otl/server-nest/common/decorators/skip-auth.decorator'
@@ -10,6 +12,8 @@ import { session_userprofile } from '@prisma/client'
 
 import { ReviewsService } from './reviews.service'
 
+@ApiTags('Reviews')
+@ApiClientVersions('v1')
 @Controller('api/reviews')
 export class ReviewsController {
   constructor(private readonly reviewsService: ReviewsService) {}
